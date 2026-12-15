@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lambda/main.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final size in [const Size(320, 480), const Size(1280, 720)]) {

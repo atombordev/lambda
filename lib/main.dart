@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:lambda/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const LambdaApp());

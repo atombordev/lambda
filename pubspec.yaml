@@ -4,7 +4,8 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.14.3
+  flutter: ">=3.50.3"
 
 dependencies:
   flutter:
@@ -12,6 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
