@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1.0.0",
+  "conductivity_unit": "W/(m K)",
+  "sources": [
+    {
+      "id": "lbnl-solids",
+      "citation": "Modelica Buildings Library, Buildings.HeatTransfer.Data.Solids, commit d18f28477470549111b04bb8b027785df8bb5c59.",
+      "url": "https://github.com/lbl-srg/modelica-buildings/blob/d18f28477470549111b04bb8b027785df8bb5c59/Buildings/HeatTransfer/Data/Solids.mo",
+      "revision": "d18f28477470549111b04bb8b027785df8bb5c59",
+      "accessed": "2026-12-15",
+      "license": "Modelica Buildings modified 3-clause BSD with additional contribution paragraph",
+      "license_url": "https://github.com/lbl-srg/modelica-buildings/blob/d18f28477470549111b04bb8b027785df8bb5c59/Buildings/UsersGuide/License.mo"
+    },
+    {
+      "id": "vidales-2024",
+      "citation": "Vidales-Barriguete, A., Barreira, E., and Gomes Dias, S. (2024). Assessment of the Thermal Properties of Gypsum Plaster with Plastic Waste Aggregates. Materials 17(7), 1663. https://doi.org/10.3390/ma17071663",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11012318/",
+      "revision": "2024 published article, Table 1",
+      "accessed": "2026-12-15",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "materials": [
+    {
+      "id": "lbnl-brick",
+      "name": "Brick",
+      "category": "masonry",
+      "conductivity": 0.89,
+      "status": "generic simulation reference",
+      "conditions": "Density parameter 1920 kg/m3; temperature and moisture not specified.",
+      "limitations": "Brick type and original measurement provenance are not specified; not a design or product declaration.",
+      "source_id": "lbnl-solids",
+      "source_record": "Brick"
+    },
+    {
+      "id": "lbnl-concrete",
+      "name": "Concrete",
+      "category": "masonry",
+      "conductivity": 1.4,
+      "status": "generic simulation reference",
+      "conditions": "Density parameter 2240 kg/m3; temperature and moisture not specified.",
+      "limitations": "Concrete composition and original measurement provenance are not specified; not a design or product declaration.",
+      "source_id": "lbnl-solids",
+      "source_record": "Concrete"
+    },
+    {
+      "id": "lbnl-insulation-board",
+      "name": "Insulation board",
+      "category": "insulation",
+      "conductivity": 0.03,
+      "status": "generic simulation reference",
+      "conditions": "Density parameter 40 kg/m3; temperature and moisture not specified.",
+      "limitations": "Insulation composition and original measurement provenance are not specified; not a design or product declaration.",
+      "source_id": "lbnl-solids",
+      "source_record": "InsulationBoard"
+    },
+    {
+      "id": "vidales-2024-gypsum-plaster-reference",
+      "name": "Gypsum plaster, laboratory reference",
+      "category": "plaster",
+      "conductivity": 0.2444,
+      "status": "experimental reference specimen mean",
+      "conditions": "Three plain gypsum plaster samples, water/plaster mass ratio 0.8; heat flow meter; oven dried at 30 C to mass stability, then kept at laboratory conditions for at least 24 h; laboratory average 22 C.",
+      "limitations": "Mean of this study's reference specimens, not a population-wide generic value or a product declaration; sample bulk density and measurement mean temperature are not reported. Other methods and moisture conditions give different results.",
+      "source_id": "vidales-2024",
+      "source_record": "Table 1, Ref, HFM average"
+    },
+    {
+      "id": "lbnl-glass",
+      "name": "Glass",
+      "category": "other",
+      "conductivity": 1.0,
+      "status": "generic simulation reference",
+      "conditions": "Density parameter 2500 kg/m3; temperature and moisture not specified.",
+      "limitations": "Glass type and original measurement provenance are not specified; not a design or product declaration.",
+      "source_id": "lbnl-solids",
+      "source_record": "Glass"
+    },
+    {
+      "id": "lbnl-plywood",
+      "name": "Plywood",
+      "category": "other",
+      "conductivity": 0.12,
+      "status": "generic simulation reference",
+      "conditions": "Density parameter 540 kg/m3; temperature and moisture not specified.",
+      "limitations": "Wood species, grain direction and original measurement provenance are not specified; not a design or product declaration.",
+      "source_id": "lbnl-solids",
+      "source_record": "Plywood"
+    },
+    {
+      "id": "lbnl-steel",
+      "name": "Steel",
+      "category": "other",
+      "conductivity": 50.2,
+      "status": "generic simulation reference",
+      "conditions": "Density parameter 7850 kg/m3; temperature and moisture not specified.",
+      "limitations": "Steel grade and original measurement provenance are not specified; not a design or product declaration.",
+      "source_id": "lbnl-solids",
+      "source_record": "Steel"
+    }
+  ]
+}
