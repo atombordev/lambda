@@ -9,7 +9,9 @@ None is a manufacturer declaration, a certified value, or necessarily an
 EN ISO 6946 design conductivity. Do not use this snapshot for compliance,
 product selection, or construction design without an independent review of
 applicability, moisture, temperature, density and the governing standard.
-This catalog alone does not clear the calculator's physical-data release gate.
+The catalog is illustrative input for the POC, not production-quality data;
+the gaps and independent suitability review remain important before any
+production or real-design claim, but do not block POC implementation.
 
 ## Schema and updates
 
