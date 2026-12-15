@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Define an architectural tool for assembling a wall from construction layers and calculating its thermal transmittance (U-value). Phase 1 is a practical calculator using the EN ISO 6946 method; it does not claim regulatory certification or replace a complete building-physics assessment.
+Define a proof-of-concept (POC) for assembling a wall from construction layers and calculating its thermal transmittance (U-value). Phase 1 uses a simplified, EN ISO 6946-inspired calculation; it is not verified full compliance, regulatory certification, or a substitute for building-physics assessment.
 
 ## Existing constraints and reference
 
-- The repository currently contains only a minimal `README.md`; it has no application code, architecture, dependency choices, or test setup to extend. No framework or existing behavior is assumed by this plan.
+- The repository contains a versioned [material catalog](assets/materials.json), its [documentation](assets/README.md), license notice, and Python validation script. It does not yet contain a Flutter application.
 - Earlier access to [Uszamito.html](https://depo.bercsenyi.bme.hu/extra/Uszamito.html) failed, but subsequent inspection succeeded. It shows ordered layers from outside to inside, thickness/material selection, a U-value result, a temperature-drop canvas, storage, and historical regulatory comparisons. Use its interactions as inspiration only: do not copy its code or data, adopt storage, or treat historical regulation as current requirements.
 - The user selected Flutter/Dart with a Web-first rollout. Android and Linux packaged applications are subsequent targets, using shared application code with platform-specific builds and validation.
 
@@ -15,13 +15,14 @@ Define an architectural tool for assembling a wall from construction layers and 
 ### Phase 1 — Layered-wall U-value calculator
 
 - Let an architectural user compose a wall from an ordered list of layers and add or remove layers. Show the physical layer order clearly; changing order alone does not change the one-dimensional Phase 1 U-value.
-- Provide a curated starter catalog limited to representative generic masonry/brick, insulation, and plaster entries. Selecting an entry supplies its fixed thermal conductivity; users cannot override the catalog value. Each value must have traceable source/citation and provenance and be clearly labelled a generic reference value, not a manufacturer product declaration. Do not invent or ship unsupported material values.
+- Use the existing bundled catalog as an illustrative, replaceable POC snapshot, including its masonry, insulation, plaster, and other entries. Selecting an entry supplies its fixed thermal conductivity; users cannot override the catalog value. Show traceable source/citation, provenance, reference status, conditions and limitations; do not present entries as manufacturer declarations or invent unsupported values. The laboratory plaster specimen is not representative of all plaster, and the catalog has the gaps documented in [its README](assets/README.md).
 - Collect each layer’s thickness in SI units, primarily centimeters. Catalog conductivity \(\lambda\) is in W/(m·K). Label units and convert thickness from centimeters to meters for calculation.
-- Calculate using the EN ISO 6946 method, including the applicable internal and external surface resistances for the wall calculation conditions. For the one-dimensional layered assembly, calculate each layer resistance as \(R_i = d_i / \lambda_i\), where \(d_i\) is in meters, then \(R_\mathrm{total} = R_\mathrm{si} + \sum R_i + R_\mathrm{se}\) and \(U = 1 / R_\mathrm{total}\). Do not omit the surface resistances or imply regulatory certification, a particular standard edition, or an unspecified jurisdictional requirement.
+- Model a vertical exterior wall with one-dimensional steady-state heat flow through individually homogeneous planar layers. For this POC use \(R_\mathrm{si} = 0.13\) and \(R_\mathrm{se} = 0.04\) m²·K/W. Calculate each layer resistance as \(R_i = d_i / \lambda_i\), where \(d_i\) is in meters, then \(R_\mathrm{total} = R_\mathrm{si} + \sum R_i + R_\mathrm{se}\) and \(U = 1 / R_\mathrm{total}\). These assumptions are not a claim of full standard compliance or universal applicability.
 - Display the resulting U-value in W/(m²·K), rounded to two decimal places. Retain full calculation precision internally; rounding is for display only. Show the ordered layer assembly and enough calculation context, including the applicable surface-resistance basis, to make the result understandable.
 - Recalculate when a layer is added, removed, or its thickness/material changes. Reordering may update the assembly presentation, but must not be represented as changing the one-dimensional U-value.
-- Validate that required inputs are present, finite, and positive; thickness and catalog conductivity must use consistent SI units. Apply the surface resistances applicable under the EN ISO 6946 wall calculation conditions; do not treat them as editable material conductivities. Do not show a calculated result for an incomplete or invalid assembly; identify the affected layer or value and explain the correction needed.
-- Keep the result suitable for preliminary architectural comparison and state the calculation basis and assumptions. Do not present it as a compliance determination.
+- Validate that required inputs are present, finite, and positive; thickness and catalog conductivity must use consistent SI units. Apply the fixed POC surface resistances, not editable material conductivities. Do not show a calculated result for an incomplete or invalid assembly; identify the affected layer or value and explain the correction needed.
+- State the calculation basis and assumptions. Results and illustrative data are not certified or suitable for real design or compliance decisions without independent review.
+- Provide English initially and prepare the architecture for additional languages. Localize user-visible strings, including material names and validation/errors, and use locale-aware number display and input as appropriate. Stable material identifiers, numeric quantities, and source citations remain language-independent; translations beyond English are future work.
 - Keep data session-only. Do not add save/load, accounts, or synchronization.
 
 ### Phase 2 — Temperature-drop visualization
@@ -36,12 +37,13 @@ Define an architectural tool for assembling a wall from construction layers and 
 
 ### Phase 1
 
-- A user can compose a wall using representative masonry/brick, insulation, and plaster catalog entries, with editable layer thicknesses in centimeters and fixed catalog \(\lambda\) values in W/(m·K).
-- Each starter catalog value is accompanied by traceable provenance and a citation, and is labelled a generic reference value rather than a manufacturer declaration.
-- For a valid assembly, the calculator applies the EN ISO 6946 method, including applicable surface resistances, and displays the U-value in W/(m²·K) to two decimal places while retaining full precision for calculation.
+- A user can compose a wall using the existing illustrative catalog, including its masonry, insulation, and laboratory plaster references, with editable layer thicknesses in centimeters and fixed catalog \(\lambda\) values in W/(m·K).
+- Each catalog value is accompanied by traceable provenance, citation, reference status, conditions and limitations, and is not presented as a manufacturer declaration or certified design value.
+- For a valid assembly, the calculator applies the stated one-dimensional POC model and surface resistances, and displays the U-value in W/(m²·K) to two decimal places while retaining full precision for calculation. A single 20 cm layer at \(\lambda = 0.8\) W/(m·K) yields \(R_\mathrm{total} = 0.42\) m²·K/W and \(U \approx 2.38\) W/(m²·K), before display rounding.
 - The displayed U-value responds to adding, removing, or changing the material or thickness of a layer. Reordering layers changes only their displayed order and does not change the one-dimensional Phase 1 result.
 - Equivalent supported thickness values after unit conversion yield the same unrounded result. Missing, non-numeric, non-finite, zero, or negative thicknesses and invalid material selections prevent a result and receive actionable feedback.
-- The assembly, units, generic-reference nature of catalog values, and calculation basis are clear. The result is not described as regulatory certification or compliance approval.
+- The assembly, units, illustrative nature and limitations of catalog values, and calculation basis are clear. The result is not described as safe for real design, regulatory certification, or compliance approval.
+- English user-visible text, including material names and errors, uses localization resources; the design supports later languages and locale-aware numeric input and presentation without changing identifiers, quantities, or citations. No additional translations are claimed to exist.
 - Wall data exists only for the current session; no account, save/load, or sync feature is included.
 
 ### Phase 2
@@ -53,7 +55,7 @@ Define an architectural tool for assembling a wall from construction layers and 
 ## Explicit non-goals
 
 - Implementing the calculator or chart is outside this document-only handoff.
-- Regulatory pass/fail assessment, professional certification, and claims of compliance are out of scope.
+- Regulatory pass/fail assessment, professional certification, production-quality data, full standards/physical suitability assessment, and claims of compliance are out of scope. These require separate work before production or design claims.
 - The initial scope does not include thermal bridges, multi-dimensional heat flow, moisture or condensation analysis, transient/dynamic simulation, or whole-building energy modeling.
 - Manufacturer-specific product declarations and user-overridable catalog conductivity are out of scope for Phase 1.
 - Accounts, persistence beyond the current session, and synchronization are out of scope.
@@ -61,24 +63,13 @@ Define an architectural tool for assembling a wall from construction layers and 
 
 ## Implementation plan
 
-This is a documentation-only handoff. The technology selection is confirmed; the architecture and narrowly scoped calculation model below are implementation recommendations, not authorization to start coding or claims of full EN ISO 6946 conformance.
+This task is a documentation-only handoff and does not authorize implementation. The selected technology and POC calculation scope are recorded below; a future authorized implementation does not require full standards-suitability review or a production-grade dataset to begin.
 
 ### Catalog sources and initialization
 
-An open source can provide a partial seed, but openness alone does not establish suitability as a design conductivity value. Review both redistribution rights and the meaning/reference conditions of each entry before including it. Standards are not automatically open datasets.
+Use the existing versioned JSON snapshot, not runtime downloads. Its [catalog documentation](assets/README.md) records the source references, attribution, licenses, unknown conditions, exclusions and gaps. The insulation composition is unspecified, and the plaster value is a laboratory specimen mean, not a broadly representative design value. The snapshot is adequate as illustrative POC input, not validated production or design data.
 
-| Candidate | Verified findings | Recommendation and release constraint |
-|---|---|---|
-| [LBNL Modelica Buildings solids](https://github.com/lbl-srg/modelica-buildings/blob/master/Buildings/HeatTransfer/Data/Solids.mo) | Generic Brick and InsulationBoard records are available. They do not establish complete plaster coverage or automatic suitability as EN/ISO design values. GypsumBoard has `k=0.16` in its record but `k=0.58` in its description. Gypsum board is not plaster. | Consider consistent, reviewed records as a partial seed only. Hold inconsistent entries until resolved; do not silently select a value or substitute board for plaster. |
-| [LBNL license](https://github.com/lbl-srg/modelica-buildings/blob/master/Buildings/UsersGuide/License.mo) | Modified three-clause BSD terms include an added contribution paragraph. Redistribution is allowed subject to the stated notices and conditions. | Preserve required notices and record the actual license; do not describe it as unmodified BSD-3-Clause or clearance for unrelated sources. |
-| [EnergyPlus ASHRAE materials](https://github.com/NatLabRockies/EnergyPlus/blob/develop/datasets/ASHRAE_2005_HOF_Materials.idf) | Broader dataset explicitly derived from ASHRAE 2005 Handbook tables. | Review dataset-specific provenance and rights before import. Software open-source licensing is not blanket clearance for handbook-derived data. |
-| [baubook data sourcing](https://www.baubook.info/en/data-sourcing) | Relevant physical reference and product data, free registration, and XML/API access are available; interface agreement terms apply. | Possible source for review, not established here as freely redistributable. No live API integration is needed. |
-| [ISO 10456](https://www.iso.org/standard/40966.html) and [ISO copyright](https://www.iso.org/copyright.html) | Declared/design values and reference conditions are distinct; standards content is copyright-protected. | Use lawfully accessed standards to review suitability, not as permission to reproduce protected tables. |
-| [ÖKOBAUDAT downloads](https://www.oekobaudat.de/en/service/downloads.html) | Primarily LCA/EPD-oriented data. | Do not assume a ready generic conductivity catalog or established licensing for the proposed use. |
-
-Recommend a small, curated, bundled and versioned JSON snapshot rather than runtime downloads. No exact catalog size or complete source selection is approved. Exact entries, especially plaster, their rights, and suitability for the calculation basis remain release gates.
-
-Each reviewed entry should include a stable ID, name, category, conductivity in W/(m·K), and generic/reference status. Record applicable temperature, moisture, density, or source limitations where relevant; explicitly identify unknown conditions rather than inventing them. Include source record/path, pinned release or commit, retrieval date, citation, attribution, and license provenance. Review and add entries directly; a general importer, database, live sync, or backend is unnecessary for this seed.
+Retain stable IDs, conductivity, reference status, conditions, limitations and traceable source metadata. Preserve required license notices and attribution in distributions. Review future additions for provenance, rights, units and physical meaning; improve the dataset later without blocking the POC on complete representative plaster or insulation coverage. Structural validation does not establish physical suitability. A general importer, database, live sync, or backend is unnecessary.
 
 ### Technology choice and alternatives
 
@@ -94,16 +85,17 @@ Flutter shares UI and domain code, not one universal binary. Build, package, and
 ### Minimal architecture
 
 - One Flutter application with plain Dart modules for catalog data and a UI-independent domain core; no multiple packages, microservices, backend, FFI, or database unless a later concrete requirement justifies them.
-- Bundle the reviewed JSON catalog as an application asset. Decode and validate it into typed domain data, expose provenance to the user, and keep selected conductivity fixed.
-- Keep the wall assembly in memory for the current session. UI state owns editing; domain functions own validation, cm-to-m conversion, layer resistance, total resistance including applicable surface resistances, and U-value calculation.
+- Bundle the existing JSON catalog as an application asset. Decode and validate it into typed domain data, expose provenance and limitations to the user, and keep selected conductivity fixed.
+- Keep the wall assembly in memory for the current session. UI state owns editing; domain functions own validation, cm-to-m conversion, layer resistance, total resistance including the fixed POC surface resistances, and U-value calculation.
 - Return explicit validation failures for invalid or empty assemblies; never substitute a fabricated material value or show a stale result as valid.
 - Retain full numerical precision throughout the domain core. Apply two-decimal U-value formatting only at the display boundary.
+- Use Flutter localization resources for English and future languages, including material names keyed by stable IDs and validation/errors. Keep IDs, numeric quantities, and citations language-independent; parse and format numbers according to the active locale as appropriate.
 - Share the layer editor, result/provenance display, catalog, and calculation across targets. Use the same adaptive interface, adjusting layouts for screen size and touch, keyboard, and pointer input. Limit platform-specific code to requirements discovered during builds or interaction checks.
 - Keep Flutter's generated platform integration files in the repository, without placing business logic in them. Review catalog changes and provenance as carefully as code changes.
 
 ### Planned repository layout
 
-The following is an illustrative starting structure for one repository across all three platforms, not a description of files that already exist:
+The following is an illustrative starting structure for one repository across all three platforms. The catalog and its documentation and validator already exist; the Flutter files are planned:
 
 ```text
 lambda/
@@ -111,9 +103,14 @@ lambda/
 │   ├── main.dart          # Application entry point
 │   ├── domain/            # Layers, materials, validation, and calculations
 │   ├── catalog/           # Load and validate bundled material data
+│   ├── l10n/              # English localization resources and future languages
 │   └── ui/                # Layer editor, results, shared presentation
 ├── assets/
-│   └── materials.json     # Reviewed values and source metadata
+│   ├── materials.json     # Existing illustrative values and source metadata
+│   ├── README.md          # Existing catalog sources and limitations
+│   └── MODELICA-LICENSE.txt
+├── scripts/
+│   └── validate_materials.py  # Existing catalog validator
 ├── test/
 │   ├── domain/            # Calculation and validation tests
 │   ├── catalog/           # Data integrity tests
@@ -126,28 +123,28 @@ lambda/
 └── README.md
 ```
 
-Keep the calculation core independent of the interface and platform APIs so the later temperature visualization can reuse it. Use focused tests for calculation behavior, catalog integrity, and user interactions.
+Keep the calculation core independent of the interface and platform APIs so the later temperature visualization can reuse it. Use focused tests for calculation behavior, catalog integrity, localization, and user interactions. The existing Python catalog validation can migrate to Dart once the infrastructure exists, preserving equivalent integrity checks.
 
-### Proposed calculation scope to confirm
+### POC calculation scope
 
-Start with homogeneous planar layers in an external vertical wall under a one-dimensional steady-state model. This is a proposed restriction, not a newly approved product decision. Before coding the calculation, confirm the applicable standard edition, wall conditions, surface-resistance values and basis, any applicable corrections, and independent reference cases. Resolve how generic reference conductivities may be used and label their limitations.
+Use individually homogeneous planar layers in a vertical exterior wall under a one-dimensional steady-state model, with the fixed surface resistances stated above. For the independent arithmetic check, \(0.20 / 0.8 = 0.25\) m²·K/W, so \(R_\mathrm{total} = 0.13 + 0.25 + 0.04 = 0.42\) m²·K/W and \(U = 1 / 0.42 \approx 2.38\) W/(m²·K) before display rounding.
 
-Do not represent the simple layer-sum model as covering every assembly in EN ISO 6946. Reject unsupported assembly types rather than silently treating them as homogeneous layers. Surface-resistance constants and physical catalog values must come from reviewed sources; this document supplies none.
+Do not represent the simple layer-sum model as covering every assembly or correction in EN ISO 6946. Reject unsupported assembly types rather than silently treating them as homogeneous layers. A standard-suitability and physical-data review, including applicable conditions and corrections, is required before production or real-design claims, not before starting the POC.
 
 ### Ordered milestones and release gates
 
-1. **Review the catalog and calculation basis.** Confirm the proposed wall scope, standard edition/application assumptions, applicable surface resistances and corrections, and independently worked numerical examples. Review and select representative masonry/brick, insulation, and plaster entries with licensing and physical provenance. Gate: no disputed or unsupported values, and no unresolved suitability issue hidden behind a successful result.
-2. **Establish the Flutter project and early target checks, once implementation is authorized.** Verify Web, Android, and Linux toolchain/build compatibility early, before UI investment. Review plugins across all three targets and prefer avoiding unnecessary plugins. Gate: basic builds on each target, or a recorded platform-specific blocker resolved before claiming target readiness.
-3. **Implement the pure Dart domain core and bundled catalog.** Cover unit conversion, catalog integrity, input validation, layer resistance, applicable surface resistances, total resistance, and unrounded U-value. Gate: independent numerical examples agree within a justified numerical tolerance; conversion, invalid/empty assembly, order invariance, and no-premature-rounding cases pass.
-4. **Implement the Flutter layer editor and result/provenance view.** Support adding/removing layers, material selection, thickness editing, ordered presentation, fixed conductivity, actionable errors, and a two-decimal result. Gate: focused interaction checks prove valid editing works and invalid edits cannot leave a misleading result; citations and generic-reference labels are visible.
+1. **Establish the POC basis and catalog.** Use the stated wall assumptions, fixed resistances, worked example and existing illustrative catalog. Gate: input provenance, attribution and known limitations remain visible and intact; do not present unreviewed data or the POC model as suitable for real design. Complete representative data and full standards review are not POC gates.
+2. **Establish the Flutter project and early target checks, once implementation is authorized.** Verify Web, Android, and Linux toolchain/build compatibility early, before UI investment. Review plugins across all three targets and prefer avoiding unnecessary plugins. Gate: basic builds on each target, or a recorded platform-specific blocker resolved before claiming that target's readiness.
+3. **Implement the pure Dart domain core and bundled catalog.** Cover unit conversion, catalog integrity, input validation, layer resistance, fixed POC surface resistances, total resistance, and unrounded U-value. Gate: the worked example and other independent numerical examples agree within a justified numerical tolerance; conversion, invalid/empty assembly, order invariance, and no-premature-rounding cases pass.
+4. **Implement the Flutter layer editor and result/provenance view.** Support adding/removing layers, material selection, thickness editing, ordered presentation, fixed conductivity, actionable errors, English localization resources, locale-aware numbers, and a two-decimal result. Gate: focused interaction checks prove valid editing works and invalid edits cannot leave a misleading result; citations, reference status and limitations are visible, and the localization architecture permits future languages.
 5. **Release Web first, then package Android and Linux.** Validate the Web build and deployment, followed by separately built and validated Android/Linux packages. Check keyboard/pointer use on Web/Linux and touch/numeric input on Android, layout, layer editing, result formatting, provenance access, and session-only behavior. Gate: each released target passes its own build and interaction checks; one platform's success does not imply another's readiness.
 6. **Scope and implement Phase 2 only when authorized.** Reuse the layer/resistance core for a steady-state temperature chart with editable indoor/outdoor temperatures. Decide defaults, exact model and presentation, including surface/interface depiction. Gate: independent temperature examples and boundary/interface consistency agree with the approved model, with invalid-input feedback and per-target interaction checks.
 
-## Unresolved decisions and stop condition
+## Unresolved decisions and task boundary
 
-1. Confirm the proposed homogeneous external vertical-wall restriction, applicable standard edition, surface-resistance values/conditions and corrections, and independent numerical reference cases.
-2. Select the exact sourced generic starter catalog, including plaster, and resolve licensing, attribution, reference conditions, inconsistencies, and suitability for design calculations.
-3. Resolve concrete Web deployment and Android/Linux packaging details during the authorized platform checks; Flutter/Dart and the Web-first sequence are already selected.
-4. For Phase 2, decide indoor/outdoor defaults, steady-state curve model, presentation, and explicit assumptions.
+1. Resolve concrete Web deployment and Android/Linux packaging details during the authorized platform checks; Flutter/Dart and the Web-first sequence are already selected.
+2. Decide which additional languages and translations to introduce later.
+3. For Phase 2, decide indoor/outdoor defaults, steady-state curve model, presentation, and explicit assumptions.
+4. Before any production or real-design claims, review applicable standards, corrections, physical suitability, and production-quality data and resolve the documented catalog gaps.
 
-Stop this task after saving and reviewing this document. Do not scaffold an app, fetch/import a production dataset, implement calculations, add dependencies, or open a PR. Later implementation requires authorization; physical-data and calculation-basis gates must be resolved before shipping a calculator.
+This task updates documentation and opens a PR only. Do not scaffold an app, fetch/import a production dataset, implement calculations, or add dependencies as part of this task. Later implementation requires authorization.
