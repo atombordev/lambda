@@ -5,8 +5,9 @@ The screen and theme are provisional; the calculator is not implemented.
 
 ## Setup and checks
 
-Install Flutter 3.35.6 (stable) and its bundled Dart SDK. For Android, install
-JDK 21 and the Android SDK (including platform 36), and accept the SDK licenses. For Linux,
+Install Flutter 3.50.3 (stable) and its bundled Dart SDK. For Android, install
+JDK 21 and the Android SDK (including platform 36, Build-Tools 36, and NDK
+28.2.13676358), and accept the SDK licenses. For Linux,
 install Clang, CMake, Ninja, pkg-config, and GTK 3 development libraries.
 See the [Flutter installation guide](https://docs.flutter.dev/get-started/install)
 for platform-specific prerequisites. Run `flutter doctor -v` to inspect them.
@@ -22,17 +23,35 @@ flutter build apk --debug
 flutter build linux --debug
 ```
 
-Chrome is required for `flutter run -d chrome`, but not for `flutter build web`.
+For `flutter run -d chrome`, run `flutter doctor -v` and `flutter devices` to
+check that web support is enabled and a browser is detected. Flutter may not
+find Chromium automatically even when it is on `PATH`. On Linux, if Chromium
+is installed, point Flutter at its executable for the command, for example:
+
+```sh
+CHROME_EXECUTABLE="$(command -v chromium-browser)" flutter run -d chrome
+```
+
+Use the actual executable path if it has a different name. If web support is
+disabled, enable it with `flutter config --enable-web`, then check devices
+again. Alternatively, `flutter run -d web-server` serves the app for manual
+opening in a browser, with more limited debugging. No browser is required for
+`flutter build web`.
 Android and Linux builds require their respective host toolchains; a successful
-Web build does not verify either target.
+Web build does not verify either target. Android uses AGP 9's built-in Kotlin
+and new DSL; future Android plugins must be compatible with them.
 
 ## Presentation and localization
 
 Colors and button styles live in `appTheme` in `lib/main.dart`. They are
 intentionally provisional and can be changed when the visual design is ready.
 User-facing screen text lives in `lib/l10n/app_en.arb`; add locale ARB files
-there for future translations. Flutter generates localization classes with
-`flutter gen-l10n` or during a build. English is the only translation currently supplied.
+there for future translations. Run `flutter gen-l10n` before checks or builds
+and after changing translations. English is the only translation currently supplied.
+The app uses the standalone `material_ui` package. Its Material types differ
+from Flutter's deprecated in-SDK Material types, so future dependencies using
+the old types may require migration or compatibility work. See the
+[Flutter migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
 
 The [material reference catalog](assets/materials.json) is a replaceable
 snapshot, not a design-value database. See [catalog documentation](assets/README.md)
