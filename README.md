@@ -43,6 +43,10 @@ and new DSL; future Android plugins must be compatible with them.
 
 ## Presentation and localization
 
+The offline [light and dark design reference](design-guide/README.md) shows a
+proposed calculator layout and its translation to Flutter; it is not an
+implemented calculator.
+
 Colors and button styles live in `appTheme` in `lib/main.dart`. They are
 intentionally provisional and can be changed when the visual design is ready.
 User-facing screen text lives in `lib/l10n/app_en.arb`; add locale ARB files
