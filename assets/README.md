@@ -34,6 +34,11 @@ After editing, run `python3 scripts/validate_materials.py`. Validation catches
 structural errors, not misquoted values, suitability or licensing mistakes:
 source review is still required.
 
+The Dart runtime loader also validates the fields needed to safely use the
+bundled snapshot and preserves the source metadata. Run the Python validator
+when editing the catalog: in particular, it detects duplicate JSON object keys,
+which Dart's standard JSON decoder does not expose to the runtime loader.
+
 ## Sources and rights
 
 * The six Modelica Buildings solids are taken from the named records in the
