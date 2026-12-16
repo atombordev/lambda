@@ -1,12 +1,33 @@
 import 'package:lambda/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'catalog/bundled_catalog.dart';
+import 'ui/app_theme.dart';
+import 'ui/wall_calculator_screen.dart';
+
 void main() {
   runApp(const LambdaApp());
 }
 
-class LambdaApp extends StatelessWidget {
-  const LambdaApp({super.key});
+class LambdaApp extends StatefulWidget {
+  const LambdaApp({this.catalogLoader = loadBundledCatalog, super.key});
+
+  final MaterialCatalogLoader catalogLoader;
+
+  @override
+  State<LambdaApp> createState() => _LambdaAppState();
+}
+
+class _LambdaAppState extends State<LambdaApp> {
+  ThemeMode _themeMode = ThemeMode.light;
+
+  void _toggleTheme() {
+    setState(() {
+      _themeMode = _themeMode == ThemeMode.light
+          ? ThemeMode.dark
+          : ThemeMode.light;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,56 +35,13 @@ class LambdaApp extends StatelessWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: appTheme,
-      home: const FoundationScreen(),
-    );
-  }
-}
-
-final ThemeData appTheme = ThemeData(
-  colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF355C7D)),
-  useMaterial3: true,
-  filledButtonTheme: FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    ),
-  ),
-);
-
-class FoundationScreen extends StatelessWidget {
-  const FoundationScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      appBar: AppBar(title: Text(strings.appTitle)),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    strings.foundationTitle,
-                    style: textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    strings.foundationDescription,
-                    style: textTheme.bodyLarge,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+      theme: lightAppTheme,
+      darkTheme: darkAppTheme,
+      themeMode: _themeMode,
+      home: WallCalculatorScreen(
+        isDark: _themeMode == ThemeMode.dark,
+        onToggleTheme: _toggleTheme,
+        catalogLoader: widget.catalogLoader,
       ),
     );
   }

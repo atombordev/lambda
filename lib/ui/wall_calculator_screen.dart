@@ -1,0 +1,1003 @@
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:lambda/catalog/bundled_catalog.dart';
+import 'package:lambda/catalog/material_catalog.dart';
+import 'package:lambda/domain/thermal_calculation.dart';
+import 'package:lambda/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app_theme.dart';
+import 'wall_schematic.dart';
+
+typedef MaterialCatalogLoader = Future<MaterialCatalog> Function();
+
+class WallCalculatorScreen extends StatefulWidget {
+  const WallCalculatorScreen({
+    required this.isDark,
+    required this.onToggleTheme,
+    this.catalogLoader = loadBundledCatalog,
+    super.key,
+  });
+
+  final bool isDark;
+  final VoidCallback onToggleTheme;
+  final MaterialCatalogLoader catalogLoader;
+
+  @override
+  State<WallCalculatorScreen> createState() => _WallCalculatorScreenState();
+}
+
+class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
+  late Future<MaterialCatalog> _catalogFuture;
+  final List<_LayerDraft> _layers = [];
+  int _nextLayerId = 0;
+
+  String get _numberLocale =>
+      WidgetsBinding.instance.platformDispatcher.locale.toString();
+
+  @override
+  void initState() {
+    super.initState();
+    _catalogFuture = Future<MaterialCatalog>.sync(widget.catalogLoader);
+  }
+
+  @override
+  void dispose() {
+    for (final layer in _layers) {
+      layer.thickness.dispose();
+    }
+    super.dispose();
+  }
+
+  void _reloadCatalog() {
+    setState(() {
+      _catalogFuture = Future<MaterialCatalog>.sync(widget.catalogLoader);
+    });
+  }
+
+  void _addLayer() {
+    setState(() {
+      _layers.add(_LayerDraft(_nextLayerId++));
+    });
+  }
+
+  void _removeLayer(_LayerDraft layer) {
+    setState(() {
+      _layers.remove(layer);
+      layer.thickness.dispose();
+    });
+  }
+
+  void _moveLayer(int from, int to) {
+    if (to < 0 || to >= _layers.length) return;
+    setState(() {
+      final layer = _layers.removeAt(from);
+      _layers.insert(to, layer);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings.appTitle),
+        actions: [
+          IconButton(
+            tooltip: widget.isDark
+                ? strings.switchToLightTheme
+                : strings.switchToDarkTheme,
+            onPressed: widget.onToggleTheme,
+            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: FutureBuilder<MaterialCatalog>(
+          future: _catalogFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return _CatalogLoading(message: strings.loadingCatalog);
+            }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return _CatalogFailure(
+                message: strings.catalogLoadFailed,
+                retryLabel: strings.retry,
+                onRetry: _reloadCatalog,
+              );
+            }
+            return _buildCalculator(context, snapshot.data!);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCalculator(BuildContext context, MaterialCatalog catalog) {
+    final strings = AppLocalizations.of(context)!;
+    final validations = _validateLayers(catalog, strings);
+    final isValid =
+        _layers.isNotEmpty &&
+        validations.every(
+          (validation) =>
+              validation.materialError == null &&
+              validation.thicknessError == null,
+        );
+    ThermalResult? result;
+    var calculationFailed = false;
+    if (isValid) {
+      try {
+        result = calculateWall(
+          catalog,
+          validations.map((validation) => validation.layer!).toList(),
+        );
+      } on CalculationException {
+        calculationFailed = true;
+      }
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 1050;
+        final horizontalPadding = constraints.maxWidth >= 700 ? 24.0 : 12.0;
+        final editor = _LayerEditorCard(
+          catalog: catalog,
+          layers: _layers,
+          validations: validations,
+          numberLocale: _numberLocale,
+          onAdd: _addLayer,
+          onRemove: _removeLayer,
+          onMove: _moveLayer,
+          onChanged: () => setState(() {}),
+        );
+        final resultCard = _ResultCard(
+          result: result,
+          hasLayers: _layers.isNotEmpty,
+          calculationFailed: calculationFailed,
+          numberLocale: _numberLocale,
+        );
+        final schematic = _SchematicCard(
+          layers: result?.layers,
+          hasLayers: _layers.isNotEmpty,
+        );
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            28,
+            horizontalPadding,
+            36,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (wide)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 3, child: editor),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            children: [
+                              resultCard,
+                              const SizedBox(height: 24),
+                              schematic,
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  else ...[
+                    editor,
+                    const SizedBox(height: 16),
+                    resultCard,
+                    const SizedBox(height: 16),
+                    schematic,
+                  ],
+                  const SizedBox(height: 24),
+                  _AssumptionsCard(catalogVersion: catalog.version),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  List<_LayerValidation> _validateLayers(
+    MaterialCatalog catalog,
+    AppLocalizations strings,
+  ) {
+    return [
+      for (final draft in _layers) _validateLayer(draft, catalog, strings),
+    ];
+  }
+
+  _LayerValidation _validateLayer(
+    _LayerDraft draft,
+    MaterialCatalog catalog,
+    AppLocalizations strings,
+  ) {
+    final material = draft.materialId == null
+        ? null
+        : catalog.materialById(draft.materialId!);
+    String? materialError;
+    if (material == null) materialError = strings.chooseMaterialError;
+
+    final text = draft.thickness.text.trim();
+    double? thickness;
+    String? thicknessError;
+    if (text.isEmpty) {
+      thicknessError = strings.thicknessRequiredError;
+    } else {
+      try {
+        final format = NumberFormat.decimalPattern(_numberLocale);
+        thickness = _parseLocalizedNumber(text, format);
+      } on FormatException {
+        thicknessError = strings.thicknessNumberError;
+      }
+      if (thicknessError == null && !thickness!.isFinite) {
+        thicknessError = strings.thicknessFiniteError;
+      } else if (thicknessError == null && thickness! <= 0) {
+        thicknessError = strings.thicknessPositiveError;
+      }
+    }
+
+    return _LayerValidation(
+      materialError: materialError,
+      thicknessError: thicknessError,
+      layer: material == null || thicknessError != null
+          ? null
+          : WallLayer(materialId: material.id, thicknessCm: thickness!),
+    );
+  }
+}
+
+class _LayerDraft {
+  _LayerDraft(this.id);
+
+  final int id;
+  final TextEditingController thickness = TextEditingController();
+  String? materialId;
+}
+
+class _LayerValidation {
+  const _LayerValidation({
+    required this.materialError,
+    required this.thicknessError,
+    required this.layer,
+  });
+
+  final String? materialError;
+  final String? thicknessError;
+  final WallLayer? layer;
+}
+
+class _CatalogLoading extends StatelessWidget {
+  const _CatalogLoading({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Semantics(
+      label: message,
+      liveRegion: true,
+      child: const CircularProgressIndicator(),
+    ),
+  );
+}
+
+class _CatalogFailure extends StatelessWidget {
+  const _CatalogFailure({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: onRetry, child: Text(retryLabel)),
+        ],
+      ),
+    ),
+  );
+}
+
+class _LayerEditorCard extends StatelessWidget {
+  const _LayerEditorCard({
+    required this.catalog,
+    required this.layers,
+    required this.validations,
+    required this.numberLocale,
+    required this.onAdd,
+    required this.onRemove,
+    required this.onMove,
+    required this.onChanged,
+  });
+
+  final MaterialCatalog catalog;
+  final List<_LayerDraft> layers;
+  final List<_LayerValidation> validations;
+  final String numberLocale;
+  final VoidCallback onAdd;
+  final ValueChanged<_LayerDraft> onRemove;
+  final void Function(int from, int to) onMove;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              strings.layerEditorTitle,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontFamily: 'serif', fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              strings.layerEditorSubtitle,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 20),
+            if (layers.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: Text(
+                  strings.emptyAssembly,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              )
+            else
+              for (final (index, layer) in layers.indexed) ...[
+                if (index > 0) const SizedBox(height: 12),
+                _LayerEditorRow(
+                  key: ValueKey(layer.id),
+                  catalog: catalog,
+                  layer: layer,
+                  index: index,
+                  layerCount: layers.length,
+                  validation: validations[index],
+                  numberLocale: numberLocale,
+                  onChanged: onChanged,
+                  onRemove: () => onRemove(layer),
+                  onMoveUp: () => onMove(index, index - 1),
+                  onMoveDown: () => onMove(index, index + 1),
+                ),
+              ],
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add),
+                label: Text(strings.addLayer),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LayerEditorRow extends StatelessWidget {
+  const _LayerEditorRow({
+    required super.key,
+    required this.catalog,
+    required this.layer,
+    required this.index,
+    required this.layerCount,
+    required this.validation,
+    required this.numberLocale,
+    required this.onChanged,
+    required this.onRemove,
+    required this.onMoveUp,
+    required this.onMoveDown,
+  });
+
+  final MaterialCatalog catalog;
+  final _LayerDraft layer;
+  final int index;
+  final int layerCount;
+  final _LayerValidation validation;
+  final String numberLocale;
+  final VoidCallback onChanged;
+  final VoidCallback onRemove;
+  final VoidCallback onMoveUp;
+  final VoidCallback onMoveDown;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final material = layer.materialId == null
+        ? null
+        : catalog.materialById(layer.materialId!);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  strings.layerNumber(index + 1),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              IconButton(
+                tooltip: strings.moveLayerUp(index + 1),
+                onPressed: index == 0 ? null : onMoveUp,
+                icon: const Icon(Icons.arrow_upward),
+              ),
+              IconButton(
+                tooltip: strings.moveLayerDown(index + 1),
+                onPressed: index == layerCount - 1 ? null : onMoveDown,
+                icon: const Icon(Icons.arrow_downward),
+              ),
+              IconButton(
+                tooltip: strings.removeLayer(index + 1),
+                onPressed: onRemove,
+                icon: const Icon(Icons.delete_outline),
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ],
+          ),
+          DropdownButtonFormField<String>(
+            key: ValueKey('material-${layer.id}'),
+            initialValue: layer.materialId,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: strings.materialLabel,
+              errorText: validation.materialError,
+            ),
+            items: [
+              for (final item in catalog.materials)
+                DropdownMenuItem(
+                  value: item.id,
+                  child: Text(
+                    strings.materialOptionLabel(
+                      _localizedMaterialName(strings, item),
+                      NumberFormat(
+                        '0.####',
+                        numberLocale,
+                      ).format(item.conductivity),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (value) {
+              layer.materialId = value;
+              onChanged();
+            },
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  key: ValueKey('thickness-${layer.id}'),
+                  controller: layer.thickness,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                    signed: false,
+                  ),
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: strings.thicknessLabel,
+                    suffixText: strings.centimetersUnit,
+                    errorText: validation.thicknessError,
+                  ),
+                  onChanged: (_) => onChanged(),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextFormField(
+                  key: ValueKey('conductivity-${layer.id}'),
+                  initialValue: material == null
+                      ? strings.noMaterialSelected
+                      : NumberFormat(
+                          '0.####',
+                          numberLocale,
+                        ).format(material.conductivity),
+                  readOnly: true,
+                  decoration: InputDecoration(
+                    labelText: strings.conductivityLabel,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (material != null) ...[
+            const SizedBox(height: 8),
+            _MaterialProvenance(material: material),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MaterialProvenance extends StatelessWidget {
+  const _MaterialProvenance({required this.material});
+
+  final CatalogMaterial material;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(bottom: 8),
+      title: Text(strings.materialReferenceTitle),
+      subtitle: Text(_localizedReferenceStatus(strings, material.status)),
+      children: [
+        _MetadataLine(
+          label: strings.referenceStatusLabel,
+          value: _localizedReferenceStatus(strings, material.status),
+        ),
+        _MetadataLine(
+          label: strings.materialConditionsLabel,
+          value: material.conditions,
+        ),
+        _MetadataLine(
+          label: strings.materialLimitationsLabel,
+          value: material.limitations,
+        ),
+        _MetadataLine(
+          label: strings.sourceCitationLabel,
+          value: material.source.citation,
+        ),
+        _MetadataLine(
+          label: strings.sourceRecordLabel,
+          value: material.sourceRecord,
+        ),
+        _MetadataLine(
+          label: strings.sourceRevisionLabel,
+          value: material.source.revision,
+        ),
+        _MetadataLine(
+          label: strings.sourceAccessedLabel,
+          value: material.source.accessed,
+        ),
+        _MetadataLine(
+          label: strings.sourceUrlLabel,
+          value: material.source.url,
+          selectable: true,
+        ),
+        _MetadataLine(
+          label: strings.sourceLicenseLabel,
+          value: material.source.license,
+        ),
+        _MetadataLine(
+          label: strings.sourceLicenseUrlLabel,
+          value: material.source.licenseUrl,
+          selectable: true,
+        ),
+      ],
+    );
+  }
+}
+
+class _MetadataLine extends StatelessWidget {
+  const _MetadataLine({
+    required this.label,
+    required this.value,
+    this.selectable = false,
+  });
+
+  final String label;
+  final String value;
+  final bool selectable;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(label, style: style?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          if (selectable)
+            SelectableText(value, style: style)
+          else
+            Text(value, style: style),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResultCard extends StatelessWidget {
+  const _ResultCard({
+    required this.result,
+    required this.hasLayers,
+    required this.calculationFailed,
+    required this.numberLocale,
+  });
+
+  final ThermalResult? result;
+  final bool hasLayers;
+  final bool calculationFailed;
+  final String numberLocale;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).extension<CalculatorColors>()!;
+    final valid = result != null;
+    final foreground = const Color(0xFFF7F4EE);
+    final supporting = const Color(0xFFDEDBD1);
+    final valueText = valid
+        ? NumberFormat('0.00', numberLocale).format(result!.uValue)
+        : null;
+    return Card(
+      color: colors.result,
+      child: Padding(
+        padding: const EdgeInsets.all(26),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              strings.resultTitle,
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(color: supporting, letterSpacing: 1.1),
+            ),
+            const SizedBox(height: 10),
+            if (valid) ...[
+              Text(
+                valueText!,
+                key: const ValueKey('u-value'),
+                style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                  fontFamily: 'serif',
+                  color: foreground,
+                  fontWeight: FontWeight.w700,
+                  height: 1.05,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                strings.uValueUnit,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: foreground),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                strings.totalResistance(
+                  NumberFormat(
+                    '0.000',
+                    numberLocale,
+                  ).format(result!.totalResistance),
+                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: supporting),
+              ),
+            ] else
+              Text(
+                calculationFailed
+                    ? strings.calculationCouldNotBeCompleted
+                    : hasLayers
+                    ? strings.correctLayersForResult
+                    : strings.addLayerForResult,
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: foreground),
+              ),
+            const SizedBox(height: 16),
+            Divider(color: supporting.withValues(alpha: 0.6)),
+            const SizedBox(height: 8),
+            Text(
+              strings.resultDisclaimer,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: supporting),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SchematicCard extends StatelessWidget {
+  const _SchematicCard({required this.layers, required this.hasLayers});
+
+  final List<LayerResistance>? layers;
+  final bool hasLayers;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final validLayers = layers;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              strings.schematicTitle,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontFamily: 'serif', fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            if (validLayers == null)
+              Text(
+                hasLayers
+                    ? strings.schematicUnavailable
+                    : strings.schematicEmpty,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              )
+            else ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(strings.outsideLabel),
+                  Text(strings.insideLabel),
+                ],
+              ),
+              const SizedBox(height: 6),
+              LayerSchematic(
+                layers: validLayers,
+                semanticsLabel: strings.schematicAccessibilityLabel,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                strings.schematicScaleNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              for (final (index, layer) in validLayers.indexed)
+                _SchematicLegendRow(index: index, layer: layer),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SchematicLegendRow extends StatelessWidget {
+  const _SchematicLegendRow({required this.index, required this.layer});
+
+  final int index;
+  final LayerResistance layer;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final color = Theme.of(context).colorScheme;
+    final colors = schematicLayerColors(color);
+    final numberFormat = NumberFormat('0.####', _numberLocaleName());
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              color: colors[index % colors.length],
+              border: Border.all(color: color.outline),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              strings.schematicLayerLabel(
+                strings.layerNumber(index + 1),
+                _localizedMaterialName(strings, layer.material),
+              ),
+            ),
+          ),
+          Text(
+            '${numberFormat.format(layer.layer.thicknessCm)} '
+            '${strings.centimetersUnit}',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AssumptionsCard extends StatelessWidget {
+  const _AssumptionsCard({required this.catalogVersion});
+
+  final String catalogVersion;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final width = MediaQuery.sizeOf(context).width;
+    final assumptions = [
+      _Assumption(
+        label: strings.surfaceResistanceLabel,
+        value: strings.surfaceResistanceValue(
+          NumberFormat(
+            '0.00',
+            _numberLocaleName(),
+          ).format(interiorSurfaceResistance),
+          NumberFormat(
+            '0.00',
+            _numberLocaleName(),
+          ).format(exteriorSurfaceResistance),
+        ),
+      ),
+      _Assumption(label: strings.modelLabel, value: strings.modelValue),
+      _Assumption(label: strings.catalogVersionLabel, value: catalogVersion),
+      _Assumption(
+        label: strings.sessionDataLabel,
+        value: strings.sessionDataValue,
+      ),
+    ];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              strings.assumptionsTitle,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontFamily: 'serif', fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            if (width >= 700)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final item in assumptions)
+                    Expanded(child: _AssumptionItem(item: item)),
+                ],
+              )
+            else
+              for (final item in assumptions)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _AssumptionItem(item: item),
+                ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.preliminaryDataTitle,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(strings.preliminaryDataDescription),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Assumption {
+  const _Assumption({required this.label, required this.value});
+
+  final String label;
+  final String value;
+}
+
+class _AssumptionItem extends StatelessWidget {
+  const _AssumptionItem({required this.item});
+
+  final _Assumption item;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: 16, bottom: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          item.label,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 4),
+        Text(item.value, style: Theme.of(context).textTheme.bodyMedium),
+      ],
+    ),
+  );
+}
+
+String _localizedMaterialName(
+  AppLocalizations strings,
+  CatalogMaterial material,
+) {
+  return switch (material.id) {
+    'lbnl-brick' => strings.materialBrick,
+    'lbnl-concrete' => strings.materialConcrete,
+    'lbnl-insulation-board' => strings.materialInsulationBoard,
+    'vidales-2024-gypsum-plaster-reference' =>
+      strings.materialGypsumPlasterReference,
+    'lbnl-glass' => strings.materialGlass,
+    'lbnl-plywood' => strings.materialPlywood,
+    'lbnl-steel' => strings.materialSteel,
+    _ => strings.unknownMaterialName,
+  };
+}
+
+String _localizedReferenceStatus(AppLocalizations strings, String status) {
+  return switch (status) {
+    'generic simulation reference' => strings.genericSimulationReference,
+    'experimental reference specimen mean' =>
+      strings.experimentalReferenceSpecimenMean,
+    _ => strings.otherReferenceStatus,
+  };
+}
+
+String _numberLocaleName() =>
+    WidgetsBinding.instance.platformDispatcher.locale.toString();
+
+double _parseLocalizedNumber(String input, NumberFormat format) {
+  final symbols = format.symbols;
+  final decimalSeparator = RegExp.escape(symbols.DECIMAL_SEP);
+  final groupingSeparator = RegExp.escape(symbols.GROUP_SEP);
+  final groupedInteger = symbols.GROUP_SEP.isEmpty
+      ? r'\d+'
+      : '(?:\\d{1,3}(?:$groupingSeparator\\d{3})+|\\d+)';
+  final pattern = RegExp(
+    '^[+-]?(?:$groupedInteger(?:$decimalSeparator\\d+)?|'
+    '$decimalSeparator\\d+)\$',
+  );
+  if (!pattern.hasMatch(input)) throw const FormatException();
+  return format.parse(input).toDouble();
+}
