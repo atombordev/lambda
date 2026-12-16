@@ -1,7 +1,7 @@
 # lambda
 
 This is an early Flutter application foundation for Web, Android, and Linux.
-The screen and theme are provisional; the calculator is not implemented.
+The screen and theme are provisional; the calculator UI is not implemented.
 
 ## Setup and checks
 
@@ -60,4 +60,21 @@ the old types may require migration or compatibility work. See the
 The [material reference catalog](assets/materials.json) is a replaceable
 snapshot, not a design-value database. See [catalog documentation](assets/README.md)
 for sources, licensing, limitations, and validation. The catalog and its
-attribution are bundled for later use; the foundation does not yet load them.
+attribution are bundled, and `loadBundledCatalog` loads them for future UI use.
+
+## Calculation core
+
+The UI-independent Dart core in `lib/domain/thermal_calculation.dart` accepts
+an ordered list of catalog IDs and thicknesses in centimeters. It resolves
+fixed catalog conductivities, returns ordered layer resistances, total
+resistance and an unrounded U-value, or throws a typed `CalculationException`
+with a code and, where applicable, the affected layer index. Catalog parsing
+similarly reports a `CatalogException` with a code and field path; asset
+loading errors propagate to the caller. These codes can be mapped to localized
+messages by a future UI.
+
+The model assumes homogeneous planar layers in an external vertical wall,
+one-dimensional steady-state heat flow, and surface resistances of 0.13 and
+0.04 m²·K/W. The catalog is illustrative and neither it nor this simplified
+model establishes full EN ISO 6946 conformance or suitability for construction
+design. See the [catalog documentation](assets/README.md) for limitations.
