@@ -63,7 +63,7 @@ Define a proof-of-concept (POC) for assembling a wall from construction layers a
 
 ## Implementation plan
 
-This task is a documentation-only handoff and does not authorize implementation. The selected technology and POC calculation scope are recorded below; a future authorized implementation does not require full standards-suitability review or a production-grade dataset to begin.
+This plan is the acceptance and forward-release checklist for Phase 1. The bundled calculation core, illustrative catalog, localized layer editor, result/provenance view, responsive schematic and assumptions are implemented. Platform packaging and additional interaction validation remain target-specific; a full standards-suitability review or production-grade dataset is not a prerequisite for the POC and no production or compliance claim is made.
 
 ### Catalog sources and initialization
 
@@ -93,18 +93,18 @@ Flutter shares UI and domain code, not one universal binary. Build, package, and
 - Share the layer editor, result/provenance display, catalog, and calculation across targets. Use the same adaptive interface, adjusting layouts for screen size and touch, keyboard, and pointer input. Limit platform-specific code to requirements discovered during builds or interaction checks.
 - Keep Flutter's generated platform integration files in the repository, without placing business logic in them. Review catalog changes and provenance as carefully as code changes.
 
-### Planned repository layout
+### Repository layout
 
-The following is an illustrative starting structure for one repository across all three platforms. The catalog and its documentation and validator already exist; the Flutter files are planned:
+The repository shares one Flutter application across the supported platforms. The UI, core, catalog, and tests are organized as follows:
 
 ```text
 lambda/
 ├── lib/
-│   ├── main.dart          # Application entry point
+│   ├── main.dart          # Application entry point and theme switching
 │   ├── domain/            # Layers, materials, validation, and calculations
 │   ├── catalog/           # Load and validate bundled material data
-│   ├── l10n/              # English localization resources and future languages
-│   └── ui/                # Layer editor, results, shared presentation
+│   ├── l10n/              # English resources and future translations
+│   └── ui/                # Themes, editor, result, and live wall schematic
 ├── assets/
 │   ├── materials.json     # Existing illustrative values and source metadata
 │   ├── README.md          # Existing catalog sources and limitations
@@ -112,9 +112,8 @@ lambda/
 ├── scripts/
 │   └── validate_materials.py  # Existing catalog validator
 ├── test/
-│   ├── domain/            # Calculation and validation tests
-│   ├── catalog/           # Data integrity tests
-│   └── ui/                # Interaction tests
+│   ├── thermal_core_test.dart  # Calculation and catalog integrity tests
+│   └── widget_test.dart        # Editor and responsive UI interaction tests
 ├── web/                   # Web-specific Flutter files
 ├── android/               # Android-specific Flutter files
 ├── linux/                 # Linux-specific Flutter files
@@ -133,10 +132,10 @@ Do not represent the simple layer-sum model as covering every assembly or correc
 
 ### Ordered milestones and release gates
 
-1. **Establish the POC basis and catalog.** Use the stated wall assumptions, fixed resistances, worked example and existing illustrative catalog. Gate: input provenance, attribution and known limitations remain visible and intact; do not present unreviewed data or the POC model as suitable for real design. Complete representative data and full standards review are not POC gates.
-2. **Establish the Flutter project and early target checks, once implementation is authorized.** Verify Web, Android, and Linux toolchain/build compatibility early, before UI investment. Review plugins across all three targets and prefer avoiding unnecessary plugins. Gate: basic builds on each target, or a recorded platform-specific blocker resolved before claiming that target's readiness.
-3. **Implement the pure Dart domain core and bundled catalog.** Cover unit conversion, catalog integrity, input validation, layer resistance, fixed POC surface resistances, total resistance, and unrounded U-value. Gate: the worked example and other independent numerical examples agree within a justified numerical tolerance; conversion, invalid/empty assembly, order invariance, and no-premature-rounding cases pass.
-4. **Implement the Flutter layer editor and result/provenance view.** Support adding/removing layers, material selection, thickness editing, ordered presentation, fixed conductivity, actionable errors, English localization resources, locale-aware numbers, and a two-decimal result. Gate: focused interaction checks prove valid editing works and invalid edits cannot leave a misleading result; citations, reference status and limitations are visible, and the localization architecture permits future languages.
+1. **Establish the POC basis and catalog.** Completed. Use the stated wall assumptions, fixed resistances, worked example and existing illustrative catalog. Gate: input provenance, attribution and known limitations remain visible and intact; do not present unreviewed data or the POC model as suitable for real design. Complete representative data and full standards review are not POC gates.
+2. **Establish the Flutter project and verify target builds.** The shared Flutter app is established. Verify Web, Android, and Linux build compatibility and review any future plugins across all targets. Gate: successful builds and target-specific interaction checks before claiming release readiness; a Web build does not verify Android or Linux.
+3. **Implement the pure Dart domain core and bundled catalog.** Implemented and covered by focused tests for unit conversion, catalog integrity, input validation, layer resistance, fixed POC surface resistances, total resistance, and unrounded U-value. Keep the worked example, independent numerical cases, conversion, invalid/empty assembly, order invariance, and no-premature-rounding checks passing.
+4. **Implement the Flutter layer editor and result/provenance view.** Implemented with add/remove/reorder, material selection, centimeter thickness editing, fixed conductivity, actionable errors, English localization resources, locale-aware numbers, and a two-decimal result. Focused interaction checks cover valid editing, invalid-result suppression, references/limitations, and future language support.
 5. **Release Web first, then package Android and Linux.** Validate the Web build and deployment, followed by separately built and validated Android/Linux packages. Check keyboard/pointer use on Web/Linux and touch/numeric input on Android, layout, layer editing, result formatting, provenance access, and session-only behavior. Gate: each released target passes its own build and interaction checks; one platform's success does not imply another's readiness.
 6. **Scope and implement Phase 2 only when authorized.** Reuse the layer/resistance core for a steady-state temperature chart with editable indoor/outdoor temperatures. Decide defaults, exact model and presentation, including surface/interface depiction. Gate: independent temperature examples and boundary/interface consistency agree with the approved model, with invalid-input feedback and per-target interaction checks.
 
@@ -147,4 +146,4 @@ Do not represent the simple layer-sum model as covering every assembly or correc
 3. For Phase 2, decide indoor/outdoor defaults, steady-state curve model, presentation, and explicit assumptions.
 4. Before any production or real-design claims, review applicable standards, corrections, physical suitability, and production-quality data and resolve the documented catalog gaps.
 
-This task updates documentation and opens a PR only. Do not scaffold an app, fetch/import a production dataset, implement calculations, or add dependencies as part of this task. Later implementation requires authorization.
+Phase 1 intentionally excludes temperature visualization, production data import, persistence, accounts, synchronization, conductivity overrides, and regulatory pass/fail behavior. Treat the catalog and model as preliminary until the separate standards, data-suitability, and target-release reviews are complete.

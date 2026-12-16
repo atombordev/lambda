@@ -1,6 +1,140 @@
 {
   "@@locale": "en",
   "appTitle": "Thermal transmittance",
-  "foundationTitle": "Application foundation",
-  "foundationDescription": "The calculator is not available yet. The interface and visual style are provisional."
+  "switchToDarkTheme": "Switch to dark theme",
+  "switchToLightTheme": "Switch to light theme",
+  "loadingCatalog": "Loading material references",
+  "catalogLoadFailed": "The material catalog could not be loaded. No calculation is available.",
+  "retry": "Retry",
+  "layerEditorTitle": "Wall layers",
+  "layerEditorSubtitle": "Add materials in order from outside to inside.",
+  "emptyAssembly": "Start with an empty wall. Add a layer to begin.",
+  "addLayer": "Add layer",
+  "layerNumber": "Layer {number}",
+  "@layerNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "moveLayerUp": "Move layer {number} up",
+  "@moveLayerUp": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "moveLayerDown": "Move layer {number} down",
+  "@moveLayerDown": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "removeLayer": "Remove layer {number}",
+  "@removeLayer": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "materialLabel": "Material",
+  "chooseMaterialError": "Choose a catalog material.",
+  "thicknessLabel": "Thickness",
+  "centimetersUnit": "cm",
+  "thicknessRequiredError": "Enter a thickness.",
+  "thicknessNumberError": "Enter a number using your decimal separator.",
+  "thicknessFiniteError": "Enter a finite thickness.",
+  "thicknessPositiveError": "Thickness must be greater than zero.",
+  "conductivityLabel": "Conductivity (W/(m·K))",
+  "materialOptionLabel": "{material} · {value} W/(m·K)",
+  "@materialOptionLabel": {
+    "placeholders": {
+      "material": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "schematicLayerLabel": "{layer} · {material}",
+  "@schematicLayerLabel": {
+    "placeholders": {
+      "layer": {
+        "type": "String"
+      },
+      "material": {
+        "type": "String"
+      }
+    }
+  },
+  "noMaterialSelected": "Not selected",
+  "materialReferenceTitle": "Source and limitations",
+  "referenceStatusLabel": "Reference status",
+  "materialConditionsLabel": "Conditions",
+  "materialLimitationsLabel": "Limitations",
+  "sourceCitationLabel": "Citation",
+  "sourceRecordLabel": "Source record",
+  "sourceRevisionLabel": "Source revision",
+  "sourceAccessedLabel": "Accessed",
+  "sourceUrlLabel": "Source URL",
+  "sourceLicenseLabel": "License",
+  "sourceLicenseUrlLabel": "License URL",
+  "genericSimulationReference": "Generic simulation reference",
+  "experimentalReferenceSpecimenMean": "Experimental reference specimen mean",
+  "otherReferenceStatus": "Catalog reference",
+  "unknownMaterialName": "Unknown catalog material",
+  "materialBrick": "Brick",
+  "materialConcrete": "Concrete",
+  "materialInsulationBoard": "Insulation board",
+  "materialGypsumPlasterReference": "Gypsum plaster, laboratory reference",
+  "materialGlass": "Glass",
+  "materialPlywood": "Plywood",
+  "materialSteel": "Steel",
+  "resultTitle": "Thermal transmittance · U-value",
+  "uValueUnit": "W/(m²·K)",
+  "totalResistance": "Total resistance: {value} m²·K/W",
+  "@totalResistance": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "addLayerForResult": "Add a complete layer to calculate a result.",
+  "correctLayersForResult": "Complete or correct the highlighted layer inputs.",
+  "calculationCouldNotBeCompleted": "The calculation could not be completed for these inputs.",
+  "resultDisclaimer": "Illustrative POC only. Not a product declaration, design value, or compliance approval.",
+  "schematicTitle": "Wall section",
+  "schematicEmpty": "Add a layer to show the wall section.",
+  "schematicUnavailable": "The section is shown only when every layer has a material and a positive thickness.",
+  "outsideLabel": "Outside",
+  "insideLabel": "Inside",
+  "schematicScaleNote": "Segment widths are proportional to entered thickness. Reordering does not change the U-value.",
+  "schematicAccessibilityLabel": "Wall section shown from outside to inside; segment widths are proportional to layer thickness.",
+  "assumptionsTitle": "Calculation assumptions",
+  "surfaceResistanceLabel": "Surface resistances",
+  "surfaceResistanceValue": "Rsi {inside} / Rse {outside} m²·K/W",
+  "@surfaceResistanceValue": {
+    "placeholders": {
+      "inside": {
+        "type": "String"
+      },
+      "outside": {
+        "type": "String"
+      }
+    }
+  },
+  "modelLabel": "Calculation model",
+  "modelValue": "1-D steady state through homogeneous planar layers",
+  "catalogVersionLabel": "Illustrative catalog version",
+  "sessionDataLabel": "Wall data",
+  "sessionDataValue": "Held in memory for this app session; not saved.",
+  "preliminaryDataTitle": "Preliminary illustrative data",
+  "preliminaryDataDescription": "This simplified model and bundled reference values are not a claim of full EN ISO 6946 compliance, not certified design data, and not suitable for construction or regulatory decisions without independent review."
 }

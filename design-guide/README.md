@@ -16,13 +16,10 @@ design values. The model is not a claim of full standards compliance.
 
 ## Translating to Flutter
 
-This guide changes no Flutter implementation. The existing `appTheme` and
-`MaterialApp` in `lib/main.dart` are provisional. When implementation is
-authorized, translate the CSS tokens into explicit light and dark `ThemeData`
-and `ColorScheme` values, including surface, on-surface, outline, primary and
-focus colors. Use `theme`, `darkTheme` and an accessible theme control; do not
-rely on color alone for meaning. Result-card colors are separate from regular
-surfaces. The actual source of truth for the example palettes is `styles.css`:
+This remains a static visual reference; its sample content is not functional.
+The Flutter app translates these CSS tokens into light and dark `ThemeData` and
+`ColorScheme` values, with an accessible theme control and separate result-card
+colors. The actual source of truth for the example palettes is `styles.css`:
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
@@ -36,16 +33,17 @@ surfaces. The actual source of truth for the example palettes is `styles.css`:
 | line | `#d6d1c8` | `#514a43` | Outlines and dividers |
 
 Use a system serif for display headings and a legible system sans-serif for
-body, labels and values; no font assets are required. The page uses a roughly
+body, labels and values; no font assets are required. The reference uses a roughly
 8 px spacing rhythm, 24–30 px card padding, 24 px desktop gutters, 7 px card
 corners, restrained borders and subtle shadow. At wide widths the editor is
 larger than the right result/schematic column, with assumptions full width.
-Use `LayoutBuilder` or equivalent adaptive widgets to stack the main columns
-around 1050 logical pixels and individual rows/cards on smaller screens.
-Treat the breakpoint as a starting point, not a device category; check text
-scaling, keyboard focus, touch targets and narrow widths in the real app.
+The app uses adaptive widgets to stack the main columns around 1050 logical
+pixels and to reflow assumptions on narrower screens. Treat the breakpoint as
+a starting point, not a device category; keep checking text scaling, keyboard
+focus, touch targets and narrow widths on each platform.
 
-English text here is sample content, not a localization source. Preserve the
-Flutter ARB localization approach, locale-aware numbers and translated material
-names. Future functional UI must follow the POC's validation, fixed catalog
-conductivities, provenance and limitations in [the project plan](../projectplan.md).
+English text here is sample content, not a localization source. The app keeps
+user-facing text in Flutter ARB resources and uses locale-aware numbers and
+stable-ID material names. Its functional UI follows the POC's validation, fixed
+catalog conductivities, provenance and limitations in
+[the project plan](../projectplan.md).

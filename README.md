@@ -1,7 +1,8 @@
-# lambda
+# Lambda
 
-This is an early Flutter application foundation for Web, Android, and Linux.
-The screen and theme are provisional; the calculator UI is not implemented.
+Lambda is a Flutter proof-of-concept for assembling a layered exterior wall
+and calculating its thermal transmittance (U-value). It targets Web, Android,
+and Linux from one shared application.
 
 ## Setup and checks
 
@@ -41,26 +42,36 @@ Android and Linux builds require their respective host toolchains; a successful
 Web build does not verify either target. Android uses AGP 9's built-in Kotlin
 and new DSL; future Android plugins must be compatible with them.
 
-## Presentation and localization
+## Calculator and presentation
 
-The offline [light and dark design reference](design-guide/README.md) shows a
-proposed calculator layout and its translation to Flutter; it is not an
-implemented calculator.
+The app starts with an empty wall. Add layers in outside-to-inside order,
+select a bundled catalog material, and enter a positive thickness in
+centimeters. Conductivity is fixed by the catalog. Results recalculate as the
+assembly changes; incomplete or invalid layers suppress both the U-value and
+the wall-section schematic. The schematic's segment widths are proportional
+to entered thickness.
 
-Colors and button styles live in `appTheme` in `lib/main.dart`. They are
-intentionally provisional and can be changed when the visual design is ready.
-User-facing screen text lives in `lib/l10n/app_en.arb`; add locale ARB files
-there for future translations. Run `flutter gen-l10n` before checks or builds
-and after changing translations. English is the only translation currently supplied.
+The result uses the POC model described below and displays two decimal places.
+The interface includes the fixed surface resistances, each selected material's
+provenance and limitations, and a clear preliminary-data notice. The design is
+an adaptive four-card layout with explicit light and dark themes. Wall data is
+held in memory for the current app session and is not saved.
+
+User-facing interface text and stable-ID material names live in
+`lib/l10n/app_en.arb`; English is the only supplied UI translation. Add future
+translations as ARB resources and run `flutter gen-l10n` after changing them.
+Thickness input and displayed numeric values use the device's locale while the
+current UI remains English.
 The app uses the standalone `material_ui` package. Its Material types differ
 from Flutter's deprecated in-SDK Material types, so future dependencies using
 the old types may require migration or compatibility work. See the
 [Flutter migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
 
 The [material reference catalog](assets/materials.json) is a replaceable
-snapshot, not a design-value database. See [catalog documentation](assets/README.md)
-for sources, licensing, limitations, and validation. The catalog and its
-attribution are bundled, and `loadBundledCatalog` loads them for future UI use.
+illustrative snapshot, not a design-value database. See
+[catalog documentation](assets/README.md) for sources, licensing, limitations,
+and validation. Catalog provenance and limitations are available from each
+selected layer in the app.
 
 ## Calculation core
 
@@ -68,10 +79,10 @@ The UI-independent Dart core in `lib/domain/thermal_calculation.dart` accepts
 an ordered list of catalog IDs and thicknesses in centimeters. It resolves
 fixed catalog conductivities, returns ordered layer resistances, total
 resistance and an unrounded U-value, or throws a typed `CalculationException`
-with a code and, where applicable, the affected layer index. Catalog parsing
-similarly reports a `CatalogException` with a code and field path; asset
-loading errors propagate to the caller. These codes can be mapped to localized
-messages by a future UI.
+with a code and, where applicable, the affected layer index. The layer editor
+uses the same core and maps invalid input to localized feedback. Catalog
+parsing similarly reports a `CatalogException` with a code and field path;
+catalog loading failures are shown with a retry action.
 
 The model assumes homogeneous planar layers in an external vertical wall,
 one-dimensional steady-state heat flow, and surface resistances of 0.13 and
