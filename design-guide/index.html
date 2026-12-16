@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lambda design guide — wall layers</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-name">Lambda</span>
+      <span class="brand-description">Thermal transmittance calculator</span>
+    </div>
+    <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode">
+      <span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☼</span>
+    </button>
+  </header>
+
+  <main class="dashboard">
+    <section class="card layers" aria-labelledby="layers-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Assembly / 01</p>
+          <h1 id="layers-title">Wall Layers</h1>
+          <p class="subheading">A sample wall, ordered from outside to inside.</p>
+        </div>
+        <span class="sample-label">Illustrative example</span>
+      </div>
+      <div class="layer-list" role="table" aria-label="Illustrative wall layers">
+        <div class="layer-row layer-header" role="row">
+          <span role="columnheader">#</span><span role="columnheader">Material</span><span role="columnheader">Thickness</span><span role="columnheader">Conductivity</span>
+        </div>
+        <div class="layer-row" role="row">
+          <span class="layer-number" role="cell">01</span>
+          <span class="material" role="cell"><span class="swatch brick" aria-hidden="true"></span><span><strong>Brick</strong><small>Generic simulation reference</small></span></span>
+          <span class="value" role="cell"><span class="mobile-label">Thickness</span>25.0 <small>cm</small></span>
+          <span class="value" role="cell"><span class="mobile-label">Conductivity</span>0.89 <small>W/(m·K)</small></span>
+        </div>
+        <div class="layer-row" role="row">
+          <span class="layer-number" role="cell">02</span>
+          <span class="material" role="cell"><span class="swatch insulation" aria-hidden="true"></span><span><strong>Insulation board</strong><small>Generic simulation reference</small></span></span>
+          <span class="value" role="cell"><span class="mobile-label">Thickness</span>10.0 <small>cm</small></span>
+          <span class="value" role="cell"><span class="mobile-label">Conductivity</span>0.03 <small>W/(m·K)</small></span>
+        </div>
+        <div class="layer-row" role="row">
+          <span class="layer-number" role="cell">03</span>
+          <span class="material" role="cell"><span class="swatch plaster" aria-hidden="true"></span><span><strong>Gypsum plaster</strong><small>Laboratory reference specimen</small></span></span>
+          <span class="value" role="cell"><span class="mobile-label">Thickness</span>1.5 <small>cm</small></span>
+          <span class="value" role="cell"><span class="mobile-label">Conductivity</span>0.2444 <small>W/(m·K)</small></span>
+        </div>
+      </div>
+      <p class="editor-note"><span aria-hidden="true">↗</span> Editor layout reference only. Layer controls are not active.</p>
+    </section>
+
+    <div class="side-column">
+      <section class="card result" aria-labelledby="result-title">
+        <p class="eyebrow">Illustrative result</p>
+        <h2 id="result-title">Thermal Transmittance <span>(U-value)</span></h2>
+        <p class="result-value">0.26 <span>W/(m²·K)</span></p>
+        <p class="result-note">Example only · not calculated by this page</p>
+      </section>
+
+      <section class="card schematic-card" aria-labelledby="schematic-title">
+        <p class="eyebrow">Assembly / section</p>
+        <h2 id="schematic-title">Wall Section Schematic</h2>
+        <div class="schematic-content">
+          <div class="section-drawing">
+            <div class="direction"><span>Outside</span><span>Inside</span></div>
+            <div class="wall" aria-hidden="true"><span class="brick"></span><span class="insulation"></span><span class="plaster"></span></div>
+            <div class="dimension">36.5 cm</div>
+          </div>
+          <ul class="legend" aria-label="Wall layers from outside to inside">
+            <li><span class="dot brick"></span><span>Brick</span><strong>25.0 cm</strong></li>
+            <li><span class="dot insulation"></span><span>Insulation board</span><strong>10.0 cm</strong></li>
+            <li><span class="dot plaster"></span><span>Gypsum plaster</span><strong>1.5 cm</strong></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="card assumptions" aria-labelledby="assumptions-title">
+      <div class="assumptions-main">
+        <div class="assumptions-heading"><span class="info-icon" aria-hidden="true">i</span><h2 id="assumptions-title">Calculation Assumptions</h2></div>
+        <dl>
+          <div><dt>Surface resistances (Rsi / Rse)</dt><dd>0.13 / 0.04 m²·K/W</dd></div>
+          <div><dt>Calculation model</dt><dd>One-dimensional, steady-state</dd></div>
+          <div><dt>Material data</dt><dd>Illustrative reference catalog</dd></div>
+        </dl>
+      </div>
+      <aside class="notice">
+        <p class="eyebrow">Preliminary data</p>
+        <p>Values are illustrative, not design or product declarations. This simplified example is not a claim of full standards compliance.</p>
+        <a href="../assets/README.md">Catalog sources and limitations</a>
+      </aside>
+    </section>
+    <footer>Design reference · Static sample · No calculation or editing</footer>
+  </main>
+</body>
+</html>
