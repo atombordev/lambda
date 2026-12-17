@@ -55,9 +55,14 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
     });
   }
 
-  void _addLayer() {
+  void _addLayer({required bool outer}) {
     setState(() {
-      _layers.add(_LayerDraft(_nextLayerId++));
+      final layer = _LayerDraft(_nextLayerId++);
+      if (outer) {
+        _layers.insert(0, layer);
+      } else {
+        _layers.add(layer);
+      }
     });
   }
 
@@ -81,7 +86,18 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
     final strings = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings.appTitle),
+        title: Row(
+          children: [
+            Icon(
+              Icons.layers_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(strings.brandName, overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: widget.isDark
@@ -145,7 +161,8 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
           layers: _layers,
           validations: validations,
           numberLocale: _numberLocale,
-          onAdd: _addLayer,
+          onAddOuter: () => _addLayer(outer: true),
+          onAddInner: () => _addLayer(outer: false),
           onRemove: _removeLayer,
           onMove: _moveLayer,
           onChanged: () => setState(() {}),
@@ -328,7 +345,8 @@ class _LayerEditorCard extends StatelessWidget {
     required this.layers,
     required this.validations,
     required this.numberLocale,
-    required this.onAdd,
+    required this.onAddOuter,
+    required this.onAddInner,
     required this.onRemove,
     required this.onMove,
     required this.onChanged,
@@ -338,7 +356,8 @@ class _LayerEditorCard extends StatelessWidget {
   final List<_LayerDraft> layers;
   final List<_LayerValidation> validations;
   final String numberLocale;
-  final VoidCallback onAdd;
+  final VoidCallback onAddOuter;
+  final VoidCallback onAddInner;
   final ValueChanged<_LayerDraft> onRemove;
   final void Function(int from, int to) onMove;
   final VoidCallback onChanged;
@@ -365,6 +384,15 @@ class _LayerEditorCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: onAddOuter,
+                icon: const Icon(Icons.add),
+                label: Text(strings.addOuterLayer),
+              ),
+            ),
+            const SizedBox(height: 16),
             if (layers.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 20),
@@ -390,12 +418,13 @@ class _LayerEditorCard extends StatelessWidget {
                   onMoveDown: () => onMove(index, index + 1),
                 ),
               ],
+            const SizedBox(height: 16),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: OutlinedButton.icon(
-                onPressed: onAdd,
+                onPressed: onAddInner,
                 icon: const Icon(Icons.add),
-                label: Text(strings.addLayer),
+                label: Text(strings.addInnerLayer),
               ),
             ),
           ],
@@ -437,6 +466,12 @@ class _LayerEditorRow extends StatelessWidget {
     final material = layer.materialId == null
         ? null
         : catalog.materialById(layer.materialId!);
+    final scheme = Theme.of(context).colorScheme;
+    final layerColor = schematicLayerColor(scheme, index);
+    final layerTextColor =
+        ThemeData.estimateBrightnessForColor(layerColor) == Brightness.dark
+        ? Colors.white
+        : Colors.black;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -446,26 +481,49 @@ class _LayerEditorRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
+              Container(
+                key: ValueKey('layer-color-${layer.id}'),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: layerColor,
+                  borderRadius: BorderRadius.circular(4),
+                ),
                 child: Text(
                   strings.layerNumber(index + 1),
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(color: layerTextColor),
                 ),
               ),
               IconButton(
+                tooltip: strings.materialReferenceTitle,
+                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: material == null
+                    ? null
+                    : () => showDialog<void>(
+                        context: context,
+                        builder: (context) =>
+                            _MaterialProvenance(material: material),
+                      ),
+                icon: const Icon(Icons.info_outline),
+              ),
+              IconButton(
                 tooltip: strings.moveLayerUp(index + 1),
+                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: index == 0 ? null : onMoveUp,
                 icon: const Icon(Icons.arrow_upward),
               ),
               IconButton(
                 tooltip: strings.moveLayerDown(index + 1),
+                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: index == layerCount - 1 ? null : onMoveDown,
                 icon: const Icon(Icons.arrow_downward),
               ),
               IconButton(
                 tooltip: strings.removeLayer(index + 1),
+                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: onRemove,
                 icon: const Icon(Icons.delete_outline),
                 color: Theme.of(context).colorScheme.error,
@@ -485,13 +543,7 @@ class _LayerEditorRow extends StatelessWidget {
                 DropdownMenuItem(
                   value: item.id,
                   child: Text(
-                    strings.materialOptionLabel(
-                      _localizedMaterialName(strings, item),
-                      NumberFormat(
-                        '0.####',
-                        numberLocale,
-                      ).format(item.conductivity),
-                    ),
+                    _localizedMaterialName(strings, item),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -528,7 +580,7 @@ class _LayerEditorRow extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: TextFormField(
-                  key: ValueKey('conductivity-${layer.id}'),
+                  key: ValueKey('conductivity-${layer.id}-${layer.materialId}'),
                   initialValue: material == null
                       ? strings.noMaterialSelected
                       : NumberFormat(
@@ -543,10 +595,6 @@ class _LayerEditorRow extends StatelessWidget {
               ),
             ],
           ),
-          if (material != null) ...[
-            const SizedBox(height: 8),
-            _MaterialProvenance(material: material),
-          ],
         ],
       ),
     );
@@ -561,53 +609,62 @@ class _MaterialProvenance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: const EdgeInsets.only(bottom: 8),
+    return AlertDialog(
       title: Text(strings.materialReferenceTitle),
-      subtitle: Text(_localizedReferenceStatus(strings, material.status)),
-      children: [
-        _MetadataLine(
-          label: strings.referenceStatusLabel,
-          value: _localizedReferenceStatus(strings, material.status),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _MetadataLine(
+              label: strings.referenceStatusLabel,
+              value: _localizedReferenceStatus(strings, material.status),
+            ),
+            _MetadataLine(
+              label: strings.materialConditionsLabel,
+              value: material.conditions,
+            ),
+            _MetadataLine(
+              label: strings.materialLimitationsLabel,
+              value: material.limitations,
+            ),
+            _MetadataLine(
+              label: strings.sourceCitationLabel,
+              value: material.source.citation,
+            ),
+            _MetadataLine(
+              label: strings.sourceRecordLabel,
+              value: material.sourceRecord,
+            ),
+            _MetadataLine(
+              label: strings.sourceRevisionLabel,
+              value: material.source.revision,
+            ),
+            _MetadataLine(
+              label: strings.sourceAccessedLabel,
+              value: material.source.accessed,
+            ),
+            _MetadataLine(
+              label: strings.sourceUrlLabel,
+              value: material.source.url,
+              selectable: true,
+            ),
+            _MetadataLine(
+              label: strings.sourceLicenseLabel,
+              value: material.source.license,
+            ),
+            _MetadataLine(
+              label: strings.sourceLicenseUrlLabel,
+              value: material.source.licenseUrl,
+              selectable: true,
+            ),
+          ],
         ),
-        _MetadataLine(
-          label: strings.materialConditionsLabel,
-          value: material.conditions,
-        ),
-        _MetadataLine(
-          label: strings.materialLimitationsLabel,
-          value: material.limitations,
-        ),
-        _MetadataLine(
-          label: strings.sourceCitationLabel,
-          value: material.source.citation,
-        ),
-        _MetadataLine(
-          label: strings.sourceRecordLabel,
-          value: material.sourceRecord,
-        ),
-        _MetadataLine(
-          label: strings.sourceRevisionLabel,
-          value: material.source.revision,
-        ),
-        _MetadataLine(
-          label: strings.sourceAccessedLabel,
-          value: material.source.accessed,
-        ),
-        _MetadataLine(
-          label: strings.sourceUrlLabel,
-          value: material.source.url,
-          selectable: true,
-        ),
-        _MetadataLine(
-          label: strings.sourceLicenseLabel,
-          value: material.source.license,
-        ),
-        _MetadataLine(
-          label: strings.sourceLicenseUrlLabel,
-          value: material.source.licenseUrl,
-          selectable: true,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings.close),
         ),
       ],
     );
@@ -806,7 +863,6 @@ class _SchematicLegendRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final color = Theme.of(context).colorScheme;
-    final colors = schematicLayerColors(color);
     final numberFormat = NumberFormat('0.####', _numberLocaleName());
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
@@ -816,7 +872,7 @@ class _SchematicLegendRow extends StatelessWidget {
             width: 14,
             height: 14,
             decoration: BoxDecoration(
-              color: colors[index % colors.length],
+              color: schematicLayerColor(color, index),
               border: Border.all(color: color.outline),
               shape: BoxShape.circle,
             ),

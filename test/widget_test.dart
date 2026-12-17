@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lambda/catalog/bundled_catalog.dart';
 import 'package:lambda/catalog/material_catalog.dart';
@@ -24,7 +25,7 @@ void main() {
     );
     expect(find.byKey(const ValueKey('u-value')), findsNothing);
 
-    await tester.tap(find.text('Add layer'));
+    await tester.tap(find.text('Add inner layer'));
     await _settle(tester);
     expect(find.text('Choose a catalog material.'), findsOneWidget);
     expect(find.text('Enter a thickness.'), findsOneWidget);
@@ -39,6 +40,14 @@ void main() {
     );
     expect(find.byKey(const ValueKey('u-value')), findsOneWidget);
     expect(find.text('2,53'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(ValueKey('conductivity-$layerId-lbnl-brick')),
+          )
+          .initialValue,
+      '0,89',
+    );
     expect(find.textContaining('Total resistance: 0,395'), findsOneWidget);
     expect(find.byType(LayerSchematic), findsOneWidget);
     expect(find.text('Rsi 0,13 / Rse 0,04 m²·K/W'), findsOneWidget);
@@ -47,8 +56,7 @@ void main() {
       findsOneWidget,
     );
 
-    final provenance = find.byType(ExpansionTile);
-    expect(provenance, findsOneWidget);
+    final provenance = find.byTooltip('Source and limitations');
     await tester.ensureVisible(provenance);
     await tester.tap(provenance);
     await _settle(tester);
@@ -57,6 +65,8 @@ void main() {
       find.textContaining('temperature and moisture not specified'),
       findsOneWidget,
     );
+    await tester.tap(find.text('Close'));
+    await _settle(tester);
 
     final thicknessField = find.byKey(ValueKey('thickness-$layerId'));
     await tester.ensureVisible(thicknessField);
@@ -171,6 +181,119 @@ void main() {
     );
   });
 
+  testWidgets('outer and inner insertion preserve physical order and colors', (
+    tester,
+  ) async {
+    await _pumpLoadedCalculator(tester);
+    final first = await _addLayer(
+      tester,
+      materialPrefix: 'Brick',
+      thickness: '20',
+      outer: true,
+    );
+    final second = await _addLayer(
+      tester,
+      materialPrefix: 'Insulation board',
+      thickness: '5',
+    );
+    final third = await _addLayer(
+      tester,
+      materialPrefix: 'Brick',
+      thickness: '3',
+      outer: true,
+    );
+    expect(find.text('Layer 1 · Brick'), findsOneWidget);
+    expect(find.text('Layer 2 · Brick'), findsOneWidget);
+    expect(find.text('Layer 3 · Insulation board'), findsOneWidget);
+    _expectColors(tester, [third, first, second]);
+    final value = tester
+        .widget<Text>(find.byKey(const ValueKey('u-value')))
+        .data;
+    await tester.ensureVisible(find.byTooltip('Move layer 1 down'));
+    await tester.tap(find.byTooltip('Move layer 1 down'));
+    await _settle(tester);
+    _expectColors(tester, [first, third, second]);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('u-value'))).data,
+      value,
+    );
+    await tester.tap(find.byTooltip('Remove layer 2'));
+    await _settle(tester);
+    _expectColors(tester, [first, second]);
+    final fourth = await _addLayer(
+      tester,
+      materialPrefix: 'Insulation board',
+      thickness: '2',
+      outer: true,
+    );
+    final fifth = await _addLayer(
+      tester,
+      materialPrefix: 'Brick',
+      thickness: '4',
+    );
+    _expectColors(tester, [fourth, first, second, fifth]);
+    expect(find.text('Layer 1 · Insulation board'), findsOneWidget);
+    expect(find.text('Layer 4 · Brick'), findsOneWidget);
+  });
+
+  testWidgets(
+    'material changes update conductivity and expose complete provenance by keyboard',
+    (tester) async {
+      await _pumpLoadedCalculator(tester);
+      final semantics = tester.ensureSemantics();
+      await tester.tap(find.text('Add inner layer'));
+      await _settle(tester);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(const ValueKey('conductivity-0-null')),
+            )
+            .initialValue,
+        'Not selected',
+      );
+      final dropdown = find.byKey(const ValueKey('material-0'));
+      await tester.tap(dropdown);
+      await _settle(tester);
+      expect(find.textContaining('Brick ·'), findsNothing);
+      expect(find.textContaining('Insulation board ·'), findsNothing);
+      await tester.tap(find.text('Brick').last);
+      await _settle(tester);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(const ValueKey('conductivity-0-lbnl-brick')),
+            )
+            .initialValue,
+        '0.89',
+      );
+      await tester.tap(dropdown);
+      await _settle(tester);
+      await tester.tap(find.text('Insulation board').last);
+      await _settle(tester);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(
+                const ValueKey('conductivity-0-lbnl-insulation-board'),
+              ),
+            )
+            .initialValue,
+        '0.03',
+      );
+      final info = find.byTooltip('Source and limitations');
+      await tester.ensureVisible(info);
+      Focus.of(tester.element(find.byIcon(Icons.info_outline))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Widget test reference limitations'), findsOneWidget);
+      expect(find.text('Widget test fixture'), findsOneWidget);
+      expect(find.text('https://example.org/license'), findsOneWidget);
+      semantics.dispose();
+    },
+  );
+
   for (final size in [const Size(320, 480), const Size(1280, 720)]) {
     testWidgets('theme switching and layout work at $size', (tester) async {
       tester.view.physicalSize = size;
@@ -180,6 +303,18 @@ void main() {
 
       await _pumpLoadedCalculator(tester);
       expect(find.text('Wall layers'), findsOneWidget);
+      expect(find.text('Lambda'), findsOneWidget);
+      expect(find.byIcon(Icons.layers_outlined), findsOneWidget);
+      await _addLayer(tester, materialPrefix: 'Brick', thickness: '20');
+      _expectColors(tester, [0]);
+      final info = find.byTooltip('Source and limitations');
+      await tester.ensureVisible(info);
+      expect(tester.getSize(info).shortestSide, greaterThanOrEqualTo(48));
+      await tester.tap(info);
+      await _settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await _settle(tester);
       expect(
         Theme.of(tester.element(find.byType(Scaffold))).brightness,
         Brightness.light,
@@ -192,6 +327,8 @@ void main() {
         Brightness.dark,
       );
       expect(find.byTooltip('Switch to light theme'), findsOneWidget);
+      expect(find.text('Lambda'), findsOneWidget);
+      _expectColors(tester, [0]);
       expect(tester.takeException(), isNull);
     });
   }
@@ -256,14 +393,15 @@ Future<int> _addLayer(
   WidgetTester tester, {
   required String materialPrefix,
   required String thickness,
+  bool outer = false,
 }) async {
-  final addButton = find.text('Add layer');
+  final addButton = find.text(outer ? 'Add outer layer' : 'Add inner layer');
   await tester.ensureVisible(addButton);
   await tester.tap(addButton);
   await _settle(tester);
 
   final dropdowns = find.byType(DropdownButtonFormField<String>);
-  final dropdown = dropdowns.last;
+  final dropdown = outer ? dropdowns.first : dropdowns.last;
   final materialKey =
       tester.widget<DropdownButtonFormField<String>>(dropdown).key!
           as ValueKey<String>;
@@ -271,7 +409,7 @@ Future<int> _addLayer(
   await tester.ensureVisible(dropdown);
   await tester.tap(dropdown);
   await _settle(tester);
-  final choice = find.textContaining('$materialPrefix ·');
+  final choice = find.text(materialPrefix);
   await tester.tap(choice.last);
   await _settle(tester);
 
@@ -280,6 +418,46 @@ Future<int> _addLayer(
   await tester.enterText(thicknessField, thickness);
   await _settle(tester);
   return layerId;
+}
+
+void _expectColors(WidgetTester tester, List<int> ids) {
+  final scheme = Theme.of(tester.element(find.byType(Scaffold))).colorScheme;
+  final painter = tester
+      .widget<CustomPaint>(
+        find.descendant(
+          of: find.byType(LayerSchematic),
+          matching: find.byType(CustomPaint),
+        ),
+      )
+      .painter!;
+  var painted = paints;
+  for (var index = 0; index < ids.length; index++) {
+    final expected = schematicLayerColor(scheme, index);
+    final container = tester.widget<Container>(
+      find.byKey(ValueKey('layer-color-${ids[index]}')),
+    );
+    final decoration = container.decoration! as BoxDecoration;
+    expect(decoration.color, expected);
+    final label = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(ValueKey('layer-color-${ids[index]}')),
+        matching: find.byType(Text),
+      ),
+    );
+    final foregroundLuminance = label.style!.color!.computeLuminance();
+    final backgroundLuminance = expected.computeLuminance();
+    final contrast = (foregroundLuminance > backgroundLuminance)
+        ? (foregroundLuminance + 0.05) / (backgroundLuminance + 0.05)
+        : (backgroundLuminance + 0.05) / (foregroundLuminance + 0.05);
+    expect(contrast, greaterThanOrEqualTo(4.5));
+    painted = painted
+      ..rect(color: expected)
+      ..rect();
+  }
+  expect(
+    (Canvas canvas) => painter.paint(canvas, const Size(300, 56)),
+    painted..rect(),
+  );
 }
 
 Future<void> _settle(WidgetTester tester) => tester.pumpAndSettle(
