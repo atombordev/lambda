@@ -1,12 +1,25 @@
 import 'package:lambda/domain/thermal_calculation.dart';
 import 'package:material_ui/material_ui.dart';
 
-List<Color> schematicLayerColors(ColorScheme colorScheme) => [
-  colorScheme.primaryContainer,
-  colorScheme.secondaryContainer,
-  colorScheme.tertiaryContainer,
-  colorScheme.surfaceContainerHighest,
-];
+List<Color> schematicLayerColors(ColorScheme colorScheme) =>
+    colorScheme.brightness == Brightness.dark
+    ? [
+        colorScheme.primaryContainer,
+        colorScheme.secondaryContainer,
+        colorScheme.tertiaryContainer,
+        colorScheme.surfaceContainerHighest,
+      ]
+    : const [
+        Color(0xFFB95832),
+        Color(0xFFC8BA7C),
+        Color(0xFF8DA8B2),
+        Color(0xFFC5BEB2),
+      ];
+
+Color schematicLayerColor(ColorScheme colorScheme, int index) {
+  final colors = schematicLayerColors(colorScheme);
+  return colors[index % colors.length];
+}
 
 class LayerSchematic extends StatelessWidget {
   const LayerSchematic({

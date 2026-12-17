@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Thermal transmittance",
+  "brandName": "Lambda",
   "switchToDarkTheme": "Switch to dark theme",
   "switchToLightTheme": "Switch to light theme",
   "loadingCatalog": "Loading material references",
@@ -9,7 +10,8 @@
   "layerEditorTitle": "Wall layers",
   "layerEditorSubtitle": "Add materials in order from outside to inside.",
   "emptyAssembly": "Start with an empty wall. Add a layer to begin.",
-  "addLayer": "Add layer",
+  "addOuterLayer": "Add outer layer",
+  "addInnerLayer": "Add inner layer",
   "layerNumber": "Layer {number}",
   "@layerNumber": {
     "placeholders": {
@@ -51,17 +53,6 @@
   "thicknessFiniteError": "Enter a finite thickness.",
   "thicknessPositiveError": "Thickness must be greater than zero.",
   "conductivityLabel": "Conductivity (W/(m·K))",
-  "materialOptionLabel": "{material} · {value} W/(m·K)",
-  "@materialOptionLabel": {
-    "placeholders": {
-      "material": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "schematicLayerLabel": "{layer} · {material}",
   "@schematicLayerLabel": {
     "placeholders": {
@@ -75,6 +66,7 @@
   },
   "noMaterialSelected": "Not selected",
   "materialReferenceTitle": "Source and limitations",
+  "close": "Close",
   "referenceStatusLabel": "Reference status",
   "materialConditionsLabel": "Conditions",
   "materialLimitationsLabel": "Limitations",
