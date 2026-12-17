@@ -602,28 +602,37 @@ class _LayerEditorRow extends StatelessWidget {
             },
           ),
           const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            key: ValueKey('material-${layer.id}'),
-            initialValue: layer.materialId,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: strings.materialLabel,
-              errorText: validation.materialError,
-            ),
-            items: [
-              for (final item in catalog.materials)
-                DropdownMenuItem(
-                  value: item.id,
-                  child: Text(
-                    _localizedMaterialName(strings, item),
-                    overflow: TextOverflow.ellipsis,
+          Semantics(
+            button: true,
+            child: InkWell(
+              key: ValueKey('material-${layer.id}'),
+              onTap: () async {
+                final selected = await showDialog<String>(
+                  context: context,
+                  builder: (context) => _MaterialSelector(
+                    catalog: catalog,
+                    selectedId: layer.materialId,
+                    numberLocale: numberLocale,
                   ),
+                );
+                if (!context.mounted || selected == null) return;
+                layer.materialId = selected;
+                onChanged();
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: strings.materialLabel,
+                  errorText: validation.materialError,
+                  suffixIcon: const Icon(Icons.arrow_drop_down),
                 ),
-            ],
-            onChanged: (value) {
-              layer.materialId = value;
-              onChanged();
-            },
+                child: Text(
+                  material == null
+                      ? strings.noMaterialSelected
+                      : _localizedMaterialName(strings, material),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           LayoutBuilder(
@@ -651,7 +660,7 @@ class _LayerEditorRow extends StatelessWidget {
                 initialValue: material == null
                     ? strings.noMaterialSelected
                     : NumberFormat(
-                        '0.####',
+                        '0.################',
                         numberLocale,
                       ).format(material.conductivity),
                 readOnly: true,
@@ -686,6 +695,134 @@ class _LayerEditorRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MaterialSelector extends StatefulWidget {
+  const _MaterialSelector({
+    required this.catalog,
+    required this.selectedId,
+    required this.numberLocale,
+  });
+
+  final MaterialCatalog catalog;
+  final String? selectedId;
+  final String numberLocale;
+
+  @override
+  State<_MaterialSelector> createState() => _MaterialSelectorState();
+}
+
+class _MaterialSelectorState extends State<_MaterialSelector> {
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final query = _query.trim().toLowerCase();
+    final groups = <String, List<CatalogMaterial>>{};
+    for (final material in widget.catalog.materials) {
+      final category = _localizedCategory(strings, material.category);
+      if (query.isNotEmpty &&
+          !_localizedMaterialName(
+            strings,
+            material,
+          ).toLowerCase().contains(query) &&
+          !category.toLowerCase().contains(query)) {
+        continue;
+      }
+      groups.putIfAbsent(category, () => []).add(material);
+    }
+    final categories = groups.keys.toList()..sort();
+    final rows = <({String? heading, CatalogMaterial? material})>[
+      for (final category in categories) ...[
+        (heading: category, material: null),
+        for (final material in groups[category]!)
+          (heading: null, material: material),
+      ],
+    ];
+    final format = NumberFormat('0.################', widget.numberLocale);
+    return AlertDialog(
+      title: Text(strings.selectMaterial),
+      content: SizedBox(
+        width: 560,
+        height: MediaQuery.sizeOf(context).height * 0.6,
+        child: Column(
+          children: [
+            TextField(
+              key: const ValueKey('material-search'),
+              autofocus: true,
+              controller: _search,
+              focusNode: _searchFocus,
+              decoration: InputDecoration(
+                labelText: strings.searchMaterials,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: strings.clearMaterialSearch,
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                          _searchFocus.requestFocus();
+                        },
+                        icon: const Icon(Icons.clear),
+                      ),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: rows.isEmpty
+                  ? Center(child: Text(strings.noMaterialsFound))
+                  : ListView.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) {
+                        final row = rows[index];
+                        final material = row.material;
+                        if (material == null) {
+                          return Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                            child: Text(
+                              row.heading!,
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                          );
+                        }
+                        return ListTile(
+                          key: ValueKey('material-choice-${material.id}'),
+                          title: Text(
+                            _localizedMaterialName(strings, material),
+                          ),
+                          subtitle: Text(
+                            '${_localizedReferenceStatus(strings, material.status)} · '
+                            '${format.format(material.conductivity)} W/(m·K)',
+                          ),
+                          selected: material.id == widget.selectedId,
+                          onTap: () => Navigator.of(context).pop(material.id),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings.close),
+        ),
+      ],
     );
   }
 }
@@ -1382,16 +1519,33 @@ String _localizedMaterialName(
     'lbnl-glass' => strings.materialGlass,
     'lbnl-plywood' => strings.materialPlywood,
     'lbnl-steel' => strings.materialSteel,
-    _ => strings.unknownMaterialName,
+    'polidori-2024-champagne-adobe' => strings.materialChampagneAdobe,
+    'chen-2023-japanese-cedar' => strings.materialJapaneseCedar,
+    'luo-2017-granite-sample-1' => strings.materialQinghaiGranite1,
+    'luo-2017-granite-set-2' => strings.materialQinghaiGranite2,
+    _ => material.name,
   };
 }
+
+String _localizedCategory(AppLocalizations strings, String category) =>
+    switch (category) {
+      'masonry' => strings.categoryMasonry,
+      'insulation' => strings.categoryInsulation,
+      'plaster' => strings.categoryPlaster,
+      'wood' => strings.categoryWood,
+      'earth' => strings.categoryEarth,
+      'stone' => strings.categoryStone,
+      'other' => strings.categoryOther,
+      _ => category,
+    };
 
 String _localizedReferenceStatus(AppLocalizations strings, String status) {
   return switch (status) {
     'generic simulation reference' => strings.genericSimulationReference,
     'experimental reference specimen mean' =>
       strings.experimentalReferenceSpecimenMean,
-    _ => strings.otherReferenceStatus,
+    'experimental reference specimen' => strings.experimentalReferenceSpecimen,
+    _ => status,
   };
 }
 

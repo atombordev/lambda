@@ -6,7 +6,7 @@ Define a proof-of-concept (POC) for assembling a wall from construction layers a
 
 ## Existing constraints and reference
 
-- The repository contains a versioned [material catalog](assets/materials.json), its [documentation](assets/README.md), license notice, and Python validation script. It does not yet contain a Flutter application.
+- The repository contains a Flutter application, a versioned [material catalog](assets/materials.json), its [documentation](assets/README.md), license notice, and Python validation script.
 - Earlier access to [Uszamito.html](https://depo.bercsenyi.bme.hu/extra/Uszamito.html) failed, but subsequent inspection succeeded. It shows ordered layers from outside to inside, thickness/material selection, a U-value result, a temperature-drop canvas, storage, and historical regulatory comparisons. Use its interactions as inspiration only: do not copy its code or data, adopt storage, or treat historical regulation as current requirements.
 - The user selected Flutter/Dart with a Web-first rollout. Android and Linux packaged applications are subsequent targets, using shared application code with platform-specific builds and validation.
 
@@ -16,6 +16,7 @@ Define a proof-of-concept (POC) for assembling a wall from construction layers a
 
 - Let an architectural user compose a wall from an ordered list of layers and add or remove layers. Show the physical layer order clearly; changing order alone does not change the one-dimensional Phase 1 U-value.
 - Use the existing bundled catalog as an illustrative, replaceable POC snapshot, including its masonry, insulation, plaster, and other entries. Selecting an entry supplies its fixed thermal conductivity; users cannot override the catalog value. Show traceable source/citation, provenance, reference status, conditions and limitations; do not present entries as manufacturer declarations or invent unsupported values. The laboratory plaster specimen is not representative of all plaster, and the catalog has the gaps documented in [its README](assets/README.md).
+- Search materials offline by localized name or category, with grouped results showing reference status and conductivity. Experimental earth, wood and stone measurements describe their particular specimens, not universal material or design values.
 - Collect each layer’s thickness in SI units, primarily centimeters. Catalog conductivity \(\lambda\) is in W/(m·K). Label units and convert thickness from centimeters to meters for calculation.
 - Model a vertical exterior wall with one-dimensional steady-state heat flow through individually homogeneous planar layers. For this POC use \(R_\mathrm{si} = 0.13\) and \(R_\mathrm{se} = 0.04\) m²·K/W. Calculate each layer resistance as \(R_i = d_i / \lambda_i\), where \(d_i\) is in meters, then \(R_\mathrm{total} = R_\mathrm{si} + \sum R_i + R_\mathrm{se}\) and \(U = 1 / R_\mathrm{total}\). These assumptions are not a claim of full standard compliance or universal applicability.
 - Display the resulting U-value in W/(m²·K), rounded to two decimal places. Retain full calculation precision internally; rounding is for display only. Show the ordered layer assembly and enough calculation context, including the applicable surface-resistance basis, to make the result understandable.
@@ -57,7 +58,7 @@ Define a proof-of-concept (POC) for assembling a wall from construction layers a
 - Implementing the calculator or chart is outside this document-only handoff.
 - Regulatory pass/fail assessment, professional certification, production-quality data, full standards/physical suitability assessment, and claims of compliance are out of scope. These require separate work before production or design claims.
 - The initial scope does not include thermal bridges, multi-dimensional heat flow, moisture or condensation analysis, transient/dynamic simulation, or whole-building energy modeling.
-- Manufacturer-specific product declarations and user-overridable catalog conductivity are out of scope for Phase 1.
+- User-overridable catalog conductivity is out of scope. Manufacturer-specific declarations require separate verified redistribution rights and are not included in the current snapshot.
 - Accounts, persistence beyond the current session, and synchronization are out of scope.
 - The temperature-drop visualization is not part of Phase 1.
 
@@ -67,7 +68,7 @@ This plan is the acceptance and forward-release checklist for Phase 1. The bundl
 
 ### Catalog sources and initialization
 
-Use the existing versioned JSON snapshot, not runtime downloads. Its [catalog documentation](assets/README.md) records the source references, attribution, licenses, unknown conditions, exclusions and gaps. The insulation composition is unspecified, and the plaster value is a laboratory specimen mean, not a broadly representative design value. The snapshot is adequate as illustrative POC input, not validated production or design data.
+Use the existing versioned JSON snapshot, not runtime downloads. Its [catalog documentation](assets/README.md) records the source references, attribution, licenses, unknown conditions, exclusions and gaps. The insulation composition is unspecified, and the plaster, adobe, cedar and granite references are particular laboratory specimens rather than broadly representative design values. The snapshot is adequate as illustrative POC input, not validated production or design data.
 
 Retain stable IDs, conductivity, reference status, conditions, limitations and traceable source metadata. Preserve required license notices and attribution in distributions. Review future additions for provenance, rights, units and physical meaning; improve the dataset later without blocking the POC on complete representative plaster or insulation coverage. Structural validation does not establish physical suitability. A general importer, database, live sync, or backend is unnecessary.
 

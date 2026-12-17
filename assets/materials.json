@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.0.0",
+  "catalog_version": "1.1.0",
   "conductivity_unit": "W/(m K)",
   "sources": [
     {
@@ -18,6 +18,33 @@
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11012318/",
       "revision": "2024 published article, Table 1",
       "accessed": "2026-12-15",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "polidori-2024",
+      "citation": "Polidori, G., Aras-Gaudry, A., Beaumont, F., Bogard, F., Murer, S., Lachi, M., Maalouf, C., Moussa, T., Bliard, C., Fronteau, G., and Hamard, E. (2024). Adobe Bricks of the Champagne Region (France): Characterization of a Chalky Raw Earth Construction Material. Materials 17, 2307. https://doi.org/10.3390/ma17102307. Authors' measurement extracted and conditions paraphrased.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11122904/",
+      "revision": "2024 published article, Table 3",
+      "accessed": "2026-12-17",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "chen-2023",
+      "citation": "Chen, Y.-H., Ho, S.-T., and Lin, H.-C. (2023). Evaluation of Physico-Mechanical Properties and Thermal Conduction to Energy-Saving Effects of Wood Compression Layered Structural Materials. Polymers 15, 3208. https://doi.org/10.3390/polym15153208. Authors' measurement extracted and conditions paraphrased.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10421106/",
+      "revision": "2023 published article, section 3.10",
+      "accessed": "2026-12-17",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "luo-2017",
+      "citation": "Luo, J., Zhu, Y., Guo, Q., Tan, L., Zhuang, Y., Liu, M., Zhang, C., Xiang, W., and Rohn, J. (2017). Experimental investigation of the hydraulic and heat-transfer properties of artificially fractured granite. Scientific Reports 7, 39882. https://doi.org/10.1038/srep39882. Authors' measurements extracted and conditions paraphrased.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5215676/",
+      "revision": "2017 published article, Table 1",
+      "accessed": "2026-12-17",
       "license": "CC BY 4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/"
     }
@@ -81,7 +108,7 @@
     {
       "id": "lbnl-plywood",
       "name": "Plywood",
-      "category": "other",
+      "category": "wood",
       "conductivity": 0.12,
       "status": "generic simulation reference",
       "conditions": "Density parameter 540 kg/m3; temperature and moisture not specified.",
@@ -99,6 +126,50 @@
       "limitations": "Steel grade and original measurement provenance are not specified; not a design or product declaration.",
       "source_id": "lbnl-solids",
       "source_record": "Steel"
+    },
+    {
+      "id": "polidori-2024-champagne-adobe",
+      "name": "Chalk-rich adobe, Champagne specimens",
+      "category": "earth",
+      "conductivity": 0.669,
+      "status": "experimental reference specimen mean",
+      "conditions": "Five specimens from historical Champagne adobe; measured moisture 2%, dry density 1435 kg/m3; heat-flux pulse method. Measurement temperature and direction not specified.",
+      "limitations": "Mean of these particular specimens, not a universal adobe value or product declaration; soil composition and moisture affect conductivity.",
+      "source_id": "polidori-2024",
+      "source_record": "Table 3, Adobe (present study), mean"
+    },
+    {
+      "id": "chen-2023-japanese-cedar",
+      "name": "Japanese cedar, laboratory control",
+      "category": "wood",
+      "conductivity": 0.1037,
+      "status": "experimental reference specimen",
+      "conditions": "Japanese cedar control in simulated environment, hot side 35 C and 90% relative humidity; heat-flow meter. Grain direction, density, sample moisture and measurement temperature gradient not specified for this result.",
+      "limitations": "Specific laboratory control result, not a product declaration or universal timber value; moisture and orientation affect conductivity.",
+      "source_id": "chen-2023",
+      "source_record": "Section 3.10, control group, high-temperature and high-humidity test"
+    },
+    {
+      "id": "luo-2017-granite-sample-1",
+      "name": "Granite, Qinghai sample 1",
+      "category": "stone",
+      "conductivity": 2.2,
+      "status": "experimental reference specimen",
+      "conditions": "Qinghai granite sample 1; measured density 2.71 g/cm3; ISOMET 2114 measurement on a cut and polished surface. Temperature, moisture and orientation not specified.",
+      "limitations": "Single geothermal-study sample, not a product declaration or universal granite value; applicability to wall stone is unknown.",
+      "source_id": "luo-2017",
+      "source_record": "Table 1, set one, sample 1"
+    },
+    {
+      "id": "luo-2017-granite-set-2",
+      "name": "Granite, Qinghai sample set 2",
+      "category": "stone",
+      "conductivity": 2.28,
+      "status": "experimental reference specimen",
+      "conditions": "Qinghai granite sample set 2, samples 4-6; reported density 2.65 g/cm3; ISOMET 2114 measurement on cut and polished surfaces. Temperature, moisture and orientation not specified.",
+      "limitations": "Results for a particular geothermal-study sample set, not a product declaration or universal granite value; applicability to wall stone is unknown.",
+      "source_id": "luo-2017",
+      "source_record": "Table 1, set two, samples 4-6"
     }
   ]
 }

@@ -68,7 +68,7 @@ void main() {
     final plaster = actual.materialById(
       'vidales-2024-gypsum-plaster-reference',
     )!;
-    expect(actual.version, '1.0.0');
+    expect(actual.version, '1.1.0');
     expect(plaster.conductivity, 0.2444);
     expect(plaster.source.id, 'vidales-2024');
     expect(plaster.source.citation, contains('Vidales'));
@@ -87,6 +87,32 @@ void main() {
       throwsA(isA<FlutterError>()),
     );
   });
+
+  test(
+    'experimental material references retain measurements and provenance',
+    () async {
+      final actual = await loadBundledCatalog();
+      for (final (id, value, sourceId) in [
+        ('polidori-2024-champagne-adobe', 0.669, 'polidori-2024'),
+        ('chen-2023-japanese-cedar', 0.1037, 'chen-2023'),
+        ('luo-2017-granite-sample-1', 2.2, 'luo-2017'),
+        ('luo-2017-granite-set-2', 2.28, 'luo-2017'),
+      ]) {
+        final material = actual.materialById(id)!;
+        expect(material.conductivity, value);
+        expect(material.status, startsWith('experimental'));
+        expect(material.conditions, isNotEmpty);
+        expect(material.limitations, contains('not'));
+        expect(material.source.id, sourceId);
+        expect(material.source.license, 'CC BY 4.0');
+        expect(material.sourceRecord, isNotEmpty);
+        final wall = calculateWall(actual, [
+          WallLayer(materialId: id, thicknessCm: 20),
+        ]);
+        expect(wall.layers.single.resistance, closeTo(0.2 / value, 1e-14));
+      }
+    },
+  );
 
   test('worked example converts centimeters and retains unrounded result', () {
     final result = calculateWall(catalog(), [
