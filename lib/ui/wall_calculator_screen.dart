@@ -31,6 +31,8 @@ class WallCalculatorScreen extends StatefulWidget {
 class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
   late Future<MaterialCatalog> _catalogFuture;
   final List<_LayerDraft> _layers = [];
+  final _indoorTemperature = TextEditingController(text: '20');
+  final _outdoorTemperature = TextEditingController(text: '-5');
   int _nextLayerId = 0;
 
   String get _numberLocale =>
@@ -44,6 +46,8 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
 
   @override
   void dispose() {
+    _indoorTemperature.dispose();
+    _outdoorTemperature.dispose();
     for (final layer in _layers) {
       layer.thickness.dispose();
     }
@@ -134,6 +138,21 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
         calculationFailed = true;
       }
     }
+    final indoor = _validateTemperature(_indoorTemperature.text, strings);
+    final outdoor = _validateTemperature(_outdoorTemperature.text, strings);
+    TemperatureProfile? profile;
+    var profileFailed = false;
+    if (result != null && indoor.value != null && outdoor.value != null) {
+      try {
+        profile = calculateTemperatureProfile(
+          result,
+          indoorTemperature: indoor.value!,
+          outdoorTemperature: outdoor.value!,
+        );
+      } on CalculationException {
+        profileFailed = true;
+      }
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -159,6 +178,17 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
         final schematic = _SchematicCard(
           layers: result?.layers,
           hasLayers: _layers.isNotEmpty,
+        );
+        final temperatureCard = _TemperatureCard(
+          wall: result,
+          profile: profile,
+          profileFailed: profileFailed,
+          indoorController: _indoorTemperature,
+          outdoorController: _outdoorTemperature,
+          indoor: indoor,
+          outdoor: outdoor,
+          numberLocale: _numberLocale,
+          onChanged: () => setState(() {}),
         );
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
@@ -199,6 +229,8 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
                     schematic,
                   ],
                   const SizedBox(height: 24),
+                  temperatureCard,
+                  const SizedBox(height: 24),
                   _AssumptionsCard(catalogVersion: catalog.version),
                 ],
               ),
@@ -207,6 +239,25 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
         );
       },
     );
+  }
+
+  _TemperatureValidation _validateTemperature(
+    String input,
+    AppLocalizations strings,
+  ) {
+    if (input.trim().isEmpty) {
+      return _TemperatureValidation(error: strings.temperatureRequiredError);
+    }
+    try {
+      final value = _parseLocalizedNumber(
+        input.trim(),
+        NumberFormat.decimalPattern(_numberLocale),
+      );
+      if (value.isFinite) return _TemperatureValidation(value: value);
+    } on FormatException {
+      // Use the same error for malformed and non-finite numeric input.
+    }
+    return _TemperatureValidation(error: strings.temperatureNumberError);
   }
 
   List<_LayerValidation> _validateLayers(
@@ -256,6 +307,12 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
           : WallLayer(materialId: material.id, thicknessCm: thickness!),
     );
   }
+}
+
+class _TemperatureValidation {
+  const _TemperatureValidation({this.value, this.error});
+  final double? value;
+  final String? error;
 }
 
 class _LayerDraft {
@@ -926,6 +983,272 @@ class _SchematicLegendRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TemperatureCard extends StatelessWidget {
+  const _TemperatureCard({
+    required this.wall,
+    required this.profile,
+    required this.profileFailed,
+    required this.indoorController,
+    required this.outdoorController,
+    required this.indoor,
+    required this.outdoor,
+    required this.numberLocale,
+    required this.onChanged,
+  });
+
+  final ThermalResult? wall;
+  final TemperatureProfile? profile;
+  final bool profileFailed;
+  final TextEditingController indoorController;
+  final TextEditingController outdoorController;
+  final _TemperatureValidation indoor;
+  final _TemperatureValidation outdoor;
+  final String numberLocale;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final format = NumberFormat('0.##', numberLocale);
+    final actualProfile = profile;
+    final actualWall = wall;
+    Widget field(
+      String label,
+      String key,
+      TextEditingController controller,
+      _TemperatureValidation validation,
+    ) => TextField(
+      key: ValueKey(key),
+      controller: controller,
+      keyboardType: const TextInputType.numberWithOptions(
+        decimal: true,
+        signed: true,
+      ),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixText: strings.temperatureUnit,
+        errorText: validation.error,
+      ),
+      onChanged: (_) => onChanged(),
+    );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              strings.temperatureTitle,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontFamily: 'serif', fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Text(strings.temperatureDefaultsNote),
+            const SizedBox(height: 16),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final fields = [
+                  field(
+                    strings.outdoorTemperature,
+                    'outdoor-temperature',
+                    outdoorController,
+                    outdoor,
+                  ),
+                  field(
+                    strings.indoorTemperature,
+                    'indoor-temperature',
+                    indoorController,
+                    indoor,
+                  ),
+                ];
+                if (constraints.maxWidth < 400 ||
+                    MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+                  return Column(
+                    children: [
+                      fields[0],
+                      const SizedBox(height: 12),
+                      fields[1],
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: fields[0]),
+                    const SizedBox(width: 12),
+                    Expanded(child: fields[1]),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            if (actualProfile == null || actualWall == null)
+              Text(
+                profileFailed
+                    ? strings.calculationCouldNotBeCompleted
+                    : strings.temperatureUnavailable,
+              )
+            else ...[
+              Text(strings.heatFlux(format.format(actualProfile.heatFlux))),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(strings.outsideLabel),
+                  Text(strings.insideLabel),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Semantics(
+                label: strings.temperatureChartAccessibility,
+                child: SizedBox(
+                  key: const ValueKey('temperature-chart'),
+                  height: 180,
+                  width: double.infinity,
+                  child: CustomPaint(
+                    painter: _TemperaturePainter(
+                      profile: actualProfile,
+                      wall: actualWall,
+                      outdoor: outdoor.value!,
+                      indoor: indoor.value!,
+                      scheme: Theme.of(context).colorScheme,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(strings.temperatureScaleNote),
+              const SizedBox(height: 12),
+              Text(
+                strings.outdoorAirTemperature(format.format(outdoor.value!)),
+              ),
+              Text(
+                strings.outsideSurfaceTemperature(
+                  format.format(actualProfile.interfaces.first.temperature),
+                ),
+              ),
+              for (final (index, layer) in actualWall.layers.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    strings.temperatureLayerEnd(
+                      strings.layerNumber(index + 1),
+                      _localizedMaterialName(strings, layer.material),
+                      format.format(layer.layer.thicknessCm),
+                      format.format(
+                        actualProfile.interfaces[index + 1].temperature,
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 6),
+              Text(
+                strings.insideSurfaceTemperature(
+                  format.format(actualProfile.interfaces.last.temperature),
+                ),
+              ),
+              Text(strings.indoorAirTemperature(format.format(indoor.value!))),
+            ],
+            const SizedBox(height: 12),
+            Text(
+              strings.temperatureAssumptions,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TemperaturePainter extends CustomPainter {
+  const _TemperaturePainter({
+    required this.profile,
+    required this.wall,
+    required this.outdoor,
+    required this.indoor,
+    required this.scheme,
+  });
+
+  final TemperatureProfile profile;
+  final ThermalResult wall;
+  final double outdoor;
+  final double indoor;
+  final ColorScheme scheme;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final plot = Rect.fromLTWH(8, 8, size.width - 16, size.height - 16);
+    final totalThickness = profile.interfaces.last.distanceMeters;
+    final fill = Paint();
+    for (var index = 0; index < wall.layers.length; index++) {
+      final left =
+          plot.left +
+          plot.width *
+              (profile.interfaces[index].distanceMeters / totalThickness);
+      final right =
+          plot.left +
+          plot.width *
+              (profile.interfaces[index + 1].distanceMeters / totalThickness);
+      fill.color = schematicLayerColor(scheme, index).withValues(alpha: 0.25);
+      canvas.drawRect(Rect.fromLTRB(left, plot.top, right, plot.bottom), fill);
+      canvas.drawLine(
+        Offset(left, plot.top),
+        Offset(left, plot.bottom),
+        Paint()..color = scheme.outlineVariant,
+      );
+    }
+    canvas.drawRect(
+      plot,
+      Paint()
+        ..color = scheme.outline
+        ..style = PaintingStyle.stroke,
+    );
+    final delta = indoor - outdoor;
+    Offset position(double distance, double temperature) {
+      final relative = delta == 0 ? 0.5 : (temperature - outdoor) / delta;
+      final fraction = delta < 0 ? 1 - relative : relative;
+      return Offset(
+        plot.left + plot.width * (distance / totalThickness),
+        plot.bottom - plot.height * (0.1 + 0.8 * fraction),
+      );
+    }
+
+    final path = Path()
+      ..moveTo(position(0, outdoor).dx, position(0, outdoor).dy);
+    for (final point in profile.interfaces) {
+      final offset = position(point.distanceMeters, point.temperature);
+      path.lineTo(offset.dx, offset.dy);
+    }
+    final end = position(totalThickness, indoor);
+    path.lineTo(end.dx, end.dy);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = scheme.primary
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+    for (final point in profile.interfaces) {
+      canvas.drawCircle(
+        position(point.distanceMeters, point.temperature),
+        4,
+        Paint()..color = scheme.primary,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TemperaturePainter oldDelegate) =>
+      oldDelegate.profile != profile ||
+      oldDelegate.wall != wall ||
+      oldDelegate.outdoor != outdoor ||
+      oldDelegate.indoor != indoor ||
+      oldDelegate.scheme != scheme;
 }
 
 class _AssumptionsCard extends StatelessWidget {
