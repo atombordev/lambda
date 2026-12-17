@@ -2,7 +2,8 @@
 
 `materials.json` is a manually reviewed, versioned snapshot, not an exhaustive
 database. It contains two masonry references, one insulation board, one
-laboratory plaster reference, and three other solids. The Modelica entries are
+laboratory plaster reference, plywood, glass, steel, and experimental adobe,
+cedar and granite specimens. The Modelica entries are
 generic simulation parameters; the plaster value is the mean of a particular
 set of laboratory specimens, **not** a representative value for all plaster.
 None is a manufacturer declaration, a certified value, or necessarily an
@@ -69,6 +70,29 @@ which Dart's standard JSON decoder does not expose to the runtime loader.
   the manufacturer's product specifications. Attribution and the license link
   are retained in the source record. This is a specimen reference, not a
   claim about all gypsum plaster.
+* Polidori et al., [2024, Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC11122904/):
+  the mean for five historical Champagne adobe specimens is 0.669 W/(m K).
+  The authors report 2% moisture and a dry density of 1435 kg/m3; test
+  temperature and direction are not specified. This is not a universal adobe
+  value. Their own results are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+* Chen, Ho and Lin, [2023, section 3.10](https://pmc.ncbi.nlm.nih.gov/articles/PMC10421106/):
+  the Japanese cedar control measured 0.1037 W/(m K) in the simulated
+  high-temperature, high-humidity test, not the paper's separate atmospheric
+  test. Hot-side conditions were 35 C and 90% relative humidity; sample
+  density, moisture and grain direction for this result are not specified.
+  Their own results are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+* Luo et al., [2017, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC5215676/):
+  Qinghai granite samples were measured for a geothermal study. Sample 1 is
+  2.20 W/(m K), density 2.71 g/cm3; samples 4-6 are reported as 2.28 W/(m K),
+  density 2.65 g/cm3. Moisture, measurement temperature and orientation are
+  unspecified. They are not universal granite or wall-design values. The
+  published article is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+  according to its [publisher metadata](https://api.crossref.org/works/10.1038/srep39882).
+
+The three new experimental sources above are attributed in the source records.
+Their authors' measurements were selected and the conditions and limitations
+were paraphrased; other material from their papers was not imported. The
+catalog does not imply the authors endorse this application.
 
 ## Search boundary and gaps
 
@@ -93,6 +117,9 @@ of all available material datasets. These exclusions are intentional:
   conditions here. The selected 2024 study is better documented, yet still
   cannot establish a general plaster design value.
 
+The adobe, cedar and granite samples do not represent all earth, wood or stone.
 There are no specific insulation types, masonry variants, lime or cement
-plasters, or broadly representative plaster design values. Add these only
+plasters, or broadly representative plaster design values. A coconut-fiber
+adobe study by Sanou et al. was excluded because its CC BY-NC-ND license does
+not establish unrestricted use for this adapted distributed catalog. Add data only
 when suitable, redistributable primary sources and conditions are verified.

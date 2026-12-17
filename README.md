@@ -45,7 +45,8 @@ and new DSL; future Android plugins must be compatible with them.
 ## Calculator and presentation
 
 The app starts with an empty wall. Add layers in outside-to-inside order,
-select a bundled catalog material, and enter a positive thickness in
+search the offline catalog by material name or category, select a reference,
+and enter a positive thickness in
 centimeters. Conductivity is fixed by the catalog. Results recalculate as the
 assembly changes; incomplete or invalid layers suppress both the U-value and
 the wall-section schematic. The schematic's segment widths are proportional
@@ -63,7 +64,9 @@ bundles renamed Latin and symbol subsets of the guide's Chromium fallback fonts
 header. See the [font license](assets/fonts/OFL.txt). Layer actions
 stay at the trailing edge, and numeric fields stack when labels need more room.
 
-User-facing interface text and stable-ID material names live in
+The selector groups materials by category and shows the reference status and
+conductivity; source details remain available after selection. User-facing
+interface text and stable-ID material names live in
 `lib/l10n/app_en.arb`; English is the only supplied UI translation. Add future
 translations as ARB resources and run `flutter gen-l10n` after changing them.
 Thickness input and displayed numeric values use the device's locale while the

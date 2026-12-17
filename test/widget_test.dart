@@ -165,6 +165,28 @@ void main() {
     await tester.tap(find.text('Close'));
     await _settle(tester);
 
+    final materialSelector = find.byKey(ValueKey('material-$layerId'));
+    await tester.ensureVisible(materialSelector);
+    await tester.tap(materialSelector);
+    await _settle(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('material-search')),
+      'champagne',
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Chalk-rich adobe, Champagne specimens'));
+    await _settle(tester);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(
+              ValueKey('conductivity-$layerId-polidori-2024-champagne-adobe'),
+            ),
+          )
+          .initialValue,
+      '0,669',
+    );
+
     final thicknessField = find.byKey(ValueKey('thickness-$layerId'));
     await tester.ensureVisible(thicknessField);
     await tester.enterText(thicknessField, '0');
@@ -351,8 +373,8 @@ void main() {
       final dropdown = find.byKey(const ValueKey('material-0'));
       await tester.tap(dropdown);
       await _settle(tester);
-      expect(find.textContaining('Brick ·'), findsNothing);
-      expect(find.textContaining('Insulation board ·'), findsNothing);
+      expect(find.text('Masonry'), findsOneWidget);
+      expect(find.textContaining('0.89 W/(m·K)'), findsOneWidget);
       await tester.tap(find.text('Brick').last);
       await _settle(tester);
       expect(
@@ -390,6 +412,97 @@ void main() {
       semantics.dispose();
     },
   );
+
+  for (final size in [const Size(320, 640), const Size(1280, 720)]) {
+    testWidgets('material search and keyboard selection at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      await _pumpLoadedCalculator(tester, includeAdobe: true);
+      await tester.tap(find.text('Add inner layer'));
+      await _settle(tester);
+      final selector = find.byKey(const ValueKey('material-0'));
+      await tester.tap(selector);
+      await _settle(tester);
+      final search = find.byKey(const ValueKey('material-search'));
+      await tester.enterText(search, 'EaRtH');
+      await _settle(tester);
+      expect(find.text('Earth'), findsOneWidget);
+      expect(
+        find.text('Chalk-rich adobe, Champagne specimens'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('0,669 W/(m·K)'), findsOneWidget);
+      await tester.enterText(search, 'not a material');
+      await _settle(tester);
+      expect(find.text('No materials found.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Clear material search'));
+      await _settle(tester);
+      expect(tester.widget<TextField>(search).controller!.text, isEmpty);
+      await tester.enterText(search, 'champagne');
+      await _settle(tester);
+      await tester.tap(search);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _settle(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(
+                const ValueKey('conductivity-0-polidori-2024-champagne-adobe'),
+              ),
+            )
+            .initialValue,
+        '0,669',
+      );
+      await tester.tap(selector);
+      await _settle(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await _settle(tester);
+      expect(
+        find.byKey(
+          const ValueKey('conductivity-0-polidori-2024-champagne-adobe'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('distinct materials with equal conductivity remain selectable', (
+    tester,
+  ) async {
+    await _pumpLoadedCalculator(tester, equalConductivity: true);
+    await tester.tap(find.text('Add inner layer'));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('material-0')));
+    await _settle(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('material-search')),
+      'example',
+    );
+    await _settle(tester);
+    expect(find.text('First example'), findsOneWidget);
+    expect(find.text('Second example'), findsOneWidget);
+    await tester.tap(find.text('Second example'));
+    await _settle(tester);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey('conductivity-0-example-second')),
+          )
+          .initialValue,
+      '0.89',
+    );
+    expect(find.text('Second example'), findsWidgets);
+  });
 
   for (final size in [
     const Size(320, 640),
@@ -488,7 +601,10 @@ void main() {
   }
 }
 
-MaterialCatalog _fixtureCatalog() => MaterialCatalog.parse(
+MaterialCatalog _fixtureCatalog({
+  bool equalConductivity = false,
+  bool includeAdobe = false,
+}) => MaterialCatalog.parse(
   jsonEncode({
     'schema_version': 1,
     'catalog_version': '1.0.0',
@@ -527,6 +643,31 @@ MaterialCatalog _fixtureCatalog() => MaterialCatalog.parse(
         'source_id': 'test-source',
         'source_record': 'InsulationBoard',
       },
+      if (equalConductivity)
+        for (final name in ['first', 'second'])
+          {
+            'id': 'example-$name',
+            'name': '${name == 'first' ? 'First' : 'Second'} example',
+            'category': 'earth',
+            'conductivity': 0.89,
+            'status': 'experimental reference specimen',
+            'conditions': 'Test conditions',
+            'limitations': 'Test limitations',
+            'source_id': 'test-source',
+            'source_record': name,
+          },
+      if (includeAdobe)
+        {
+          'id': 'polidori-2024-champagne-adobe',
+          'name': 'Chalk-rich adobe, Champagne specimens',
+          'category': 'earth',
+          'conductivity': 0.669,
+          'status': 'experimental reference specimen mean',
+          'conditions': 'Test conditions',
+          'limitations': 'Test limitations',
+          'source_id': 'test-source',
+          'source_record': 'Adobe',
+        },
     ],
   }),
 );
@@ -534,10 +675,15 @@ MaterialCatalog _fixtureCatalog() => MaterialCatalog.parse(
 Future<void> _pumpLoadedCalculator(
   WidgetTester tester, {
   bool useBundledCatalog = false,
+  bool equalConductivity = false,
+  bool includeAdobe = false,
 }) async {
   final catalog = useBundledCatalog
       ? await loadBundledCatalog()
-      : _fixtureCatalog();
+      : _fixtureCatalog(
+          equalConductivity: equalConductivity,
+          includeAdobe: includeAdobe,
+        );
   await tester.pumpWidget(LambdaApp(catalogLoader: () async => catalog));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
@@ -554,17 +700,24 @@ Future<int> _addLayer(
   await tester.tap(addButton);
   await _settle(tester);
 
-  final dropdowns = find.byType(DropdownButtonFormField<String>);
+  final dropdowns = find.byWidgetPredicate(
+    (widget) =>
+        widget is InkWell &&
+        widget.key is ValueKey<String> &&
+        (widget.key! as ValueKey<String>).value.startsWith('material-'),
+  );
   final dropdown = outer ? dropdowns.first : dropdowns.last;
-  final materialKey =
-      tester.widget<DropdownButtonFormField<String>>(dropdown).key!
-          as ValueKey<String>;
+  final materialKey = tester.widget<InkWell>(dropdown).key! as ValueKey<String>;
   final layerId = int.parse(materialKey.value.substring('material-'.length));
   await tester.ensureVisible(dropdown);
   await tester.tap(dropdown);
   await _settle(tester);
-  final choice = find.text(materialPrefix);
-  await tester.tap(choice.last);
+  await tester.enterText(
+    find.byKey(const ValueKey('material-search')),
+    materialPrefix,
+  );
+  await _settle(tester);
+  await tester.tap(find.text(materialPrefix).last);
   await _settle(tester);
 
   final thicknessField = find.byKey(ValueKey('thickness-$layerId'));
