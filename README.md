@@ -68,6 +68,13 @@ User-facing interface text and stable-ID material names live in
 translations as ARB resources and run `flutter gen-l10n` after changing them.
 Thickness input and displayed numeric values use the device's locale while the
 current UI remains English.
+The steady-state temperature profile defaults to 20 °C indoors and −5 °C
+outdoors; these editable POC defaults are not standards-required boundary
+conditions. It uses the same layer and surface resistances as the U-value,
+plots physical layer thickness outside to inside, and lists surface and
+interface temperatures. Heat flux is positive from inside to outside. Invalid
+walls or temperatures suppress the profile. It is not a transient, moisture,
+two-dimensional, or compliance calculation.
 The app uses the standalone `material_ui` package. Its Material types differ
 from Flutter's deprecated in-SDK Material types, so future dependencies using
 the old types may require migration or compatibility work. See the

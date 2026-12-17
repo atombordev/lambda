@@ -28,9 +28,9 @@ Define a proof-of-concept (POC) for assembling a wall from construction layers a
 ### Phase 2 — Temperature-drop visualization
 
 - Add a separate visualization based on the same ordered layers and thermal properties as the Phase 1 assembly.
-- Let the user edit indoor and outdoor boundary temperatures. Numeric defaults and the curve’s exact model, presentation, and assumptions remain to be decided for this phase.
+- Let the user edit indoor and outdoor boundary temperatures. The illustrative POC defaults are 20 °C indoors and −5 °C outdoors; they are not standards-required boundary conditions.
 - Show how temperature changes through the layers, with layer boundaries identifiable and the relationship between the curve and the assembly clear.
-- Use an agreed resistance model and state its assumptions. Do not present the visualization as transient simulation or as authoritative beyond that model.
+- Use the Phase 1 steady-state resistances: heat flux is (indoor − outdoor temperature) / total resistance, with the fixed surface resistances included. Plot surface and interface temperatures against physical layer thickness, outside to inside. Do not present the visualization as transient simulation or as authoritative beyond that model.
 - Keep this phase separate from the initial U-value release; the calculator must be useful without the visualization.
 
 ## Acceptance criteria
@@ -137,13 +137,12 @@ Do not represent the simple layer-sum model as covering every assembly or correc
 3. **Implement the pure Dart domain core and bundled catalog.** Implemented and covered by focused tests for unit conversion, catalog integrity, input validation, layer resistance, fixed POC surface resistances, total resistance, and unrounded U-value. Keep the worked example, independent numerical cases, conversion, invalid/empty assembly, order invariance, and no-premature-rounding checks passing.
 4. **Implement the Flutter layer editor and result/provenance view.** Implemented with add/remove/reorder, material selection, centimeter thickness editing, fixed conductivity, actionable errors, English localization resources, locale-aware numbers, and a two-decimal result. Focused interaction checks cover valid editing, invalid-result suppression, references/limitations, and future language support.
 5. **Release Web first, then package Android and Linux.** Validate the Web build and deployment, followed by separately built and validated Android/Linux packages. Check keyboard/pointer use on Web/Linux and touch/numeric input on Android, layout, layer editing, result formatting, provenance access, and session-only behavior. Gate: each released target passes its own build and interaction checks; one platform's success does not imply another's readiness.
-6. **Scope and implement Phase 2 only when authorized.** Reuse the layer/resistance core for a steady-state temperature chart with editable indoor/outdoor temperatures. Decide defaults, exact model and presentation, including surface/interface depiction. Gate: independent temperature examples and boundary/interface consistency agree with the approved model, with invalid-input feedback and per-target interaction checks.
+6. **Implement Phase 2.** Reuse the layer/resistance core for a steady-state temperature chart with editable indoor/outdoor temperatures, the POC defaults and surface/interface depiction described above. Gate: independent temperature examples and boundary/interface consistency agree with the model, with invalid-input feedback and per-target interaction checks.
 
 ## Unresolved decisions and task boundary
 
 1. Resolve concrete Web deployment and Android/Linux packaging details during the authorized platform checks; Flutter/Dart and the Web-first sequence are already selected.
 2. Decide which additional languages and translations to introduce later.
-3. For Phase 2, decide indoor/outdoor defaults, steady-state curve model, presentation, and explicit assumptions.
-4. Before any production or real-design claims, review applicable standards, corrections, physical suitability, and production-quality data and resolve the documented catalog gaps.
+3. Before any production or real-design claims, review applicable standards, corrections, physical suitability, and production-quality data and resolve the documented catalog gaps.
 
 Phase 1 intentionally excludes temperature visualization, production data import, persistence, accounts, synchronization, conductivity overrides, and regulatory pass/fail behavior. Treat the catalog and model as preliminary until the separate standards, data-suitability, and target-release reviews are complete.

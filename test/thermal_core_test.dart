@@ -113,6 +113,99 @@ void main() {
     expect(reverse.uValue, forward.uValue);
   });
 
+  test(
+    'temperature profile includes both surface drops for worked example',
+    () {
+      final wall = calculateWall(catalog(), [
+        const WallLayer(materialId: 'first', thicknessCm: 20),
+      ]);
+      final profile = calculateTemperatureProfile(
+        wall,
+        indoorTemperature: 20,
+        outdoorTemperature: -5,
+      );
+      final q = 25 / 0.42;
+      expect(profile.heatFlux, closeTo(q, 1e-12));
+      expect(profile.interfaces.map((p) => p.distanceMeters), [0, 0.2]);
+      expect(
+        profile.interfaces.first.temperature,
+        closeTo(-5 + q * 0.04, 1e-12),
+      );
+      expect(
+        profile.interfaces.last.temperature,
+        closeTo(20 - q * 0.13, 1e-12),
+      );
+    },
+  );
+
+  test('multilayer interfaces follow order and permit equal or reversed temperatures', () {
+    const a = WallLayer(materialId: 'first', thicknessCm: 12);
+    const b = WallLayer(materialId: 'second', thicknessCm: 8);
+    final forward = calculateWall(catalog(), [a, b]);
+    final reverse = calculateWall(catalog(), [b, a]);
+    final p = calculateTemperatureProfile(
+      forward,
+      indoorTemperature: 20,
+      outdoorTemperature: -5,
+    );
+    final reversedLayers = calculateTemperatureProfile(
+      reverse,
+      indoorTemperature: 20,
+      outdoorTemperature: -5,
+    );
+    final q = 25 / 2.32;
+    expect(forward.uValue, reverse.uValue);
+    expect(p.interfaces[1].distanceMeters, closeTo(0.12, 1e-15));
+    expect(p.interfaces[1].temperature, closeTo(-5 + q * (0.04 + 0.15), 1e-12));
+    expect(
+      reversedLayers.interfaces[1].temperature,
+      closeTo(-5 + q * 2.04, 1e-12),
+    );
+    expect(p.interfaces.last.temperature, closeTo(20 - q * 0.13, 1e-12));
+    final equal = calculateTemperatureProfile(
+      forward,
+      indoorTemperature: 10,
+      outdoorTemperature: 10,
+    );
+    expect(equal.heatFlux, 0);
+    expect(equal.interfaces.map((p) => p.temperature), everyElement(10));
+    final reversed = calculateTemperatureProfile(
+      forward,
+      indoorTemperature: -5,
+      outdoorTemperature: 20,
+    );
+    expect(reversed.heatFlux, closeTo(-q, 1e-12));
+    expect(reversed.interfaces[1].temperature, closeTo(20 - q * 0.19, 1e-12));
+  });
+
+  test('invalid or unrepresentable temperatures fail explicitly', () {
+    final wall = calculateWall(catalog(), [
+      const WallLayer(materialId: 'first', thicknessCm: 20),
+    ]);
+    for (final value in [
+      double.nan,
+      double.infinity,
+      double.negativeInfinity,
+    ]) {
+      expect(
+        () => calculateTemperatureProfile(
+          wall,
+          indoorTemperature: value,
+          outdoorTemperature: 0,
+        ),
+        throwsA(calculationError(CalculationError.invalidTemperature)),
+      );
+    }
+    expect(
+      () => calculateTemperatureProfile(
+        wall,
+        indoorTemperature: 1e308,
+        outdoorTemperature: -1e308,
+      ),
+      throwsA(calculationError(CalculationError.unrepresentableResult)),
+    );
+  });
+
   test('order remains invariant for widely differing resistances', () {
     final data = fixture();
     (data['materials'] as List)[1]['conductivity'] = 1e-12;

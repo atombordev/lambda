@@ -10,6 +10,103 @@ import 'package:lambda/ui/wall_schematic.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets(
+    'temperature profile follows edits and suppresses invalid inputs',
+    (tester) async {
+      await _pumpLoadedCalculator(tester);
+      final indoor = find.byKey(const ValueKey('indoor-temperature'));
+      final outdoor = find.byKey(const ValueKey('outdoor-temperature'));
+      expect(tester.widget<TextField>(indoor).controller!.text, '20');
+      expect(tester.widget<TextField>(outdoor).controller!.text, '-5');
+      expect(find.byKey(const ValueKey('temperature-chart')), findsNothing);
+      final id = await _addLayer(
+        tester,
+        materialPrefix: 'Brick',
+        thickness: '20',
+      );
+      expect(find.byKey(const ValueKey('temperature-chart')), findsOneWidget);
+      expect(find.text('Outdoor air: -5 °C'), findsOneWidget);
+      expect(find.text('Indoor air: 20 °C'), findsOneWidget);
+      expect(
+        find.textContaining('Layer 1 · Brick · 20 cm → inner face:'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(indoor);
+      await tester.enterText(indoor, '-5');
+      await _settle(tester);
+      expect(
+        find.text('Heat flux (inside to outside): 0 W/m²'),
+        findsOneWidget,
+      );
+      await tester.enterText(indoor, '-10');
+      await _settle(tester);
+      expect(
+        find.textContaining('Heat flux (inside to outside): -'),
+        findsOneWidget,
+      );
+      await tester.enterText(indoor, '');
+      await _settle(tester);
+      expect(find.text('Enter a temperature.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('temperature-chart')), findsNothing);
+      await tester.enterText(indoor, 'bad');
+      await _settle(tester);
+      expect(
+        find.text('Enter a finite number using your decimal separator.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('temperature-chart')), findsNothing);
+      await tester.enterText(indoor, '20');
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('temperature-chart')), findsOneWidget);
+      final thickness = find.byKey(ValueKey('thickness-$id'));
+      await tester.ensureVisible(thickness);
+      await tester.enterText(thickness, '');
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('temperature-chart')), findsNothing);
+    },
+  );
+
+  testWidgets('temperature inputs and results use the number locale', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    await _pumpLoadedCalculator(tester);
+    await _addLayer(tester, materialPrefix: 'Brick', thickness: '20,0');
+    final outdoor = find.byKey(const ValueKey('outdoor-temperature'));
+    await tester.ensureVisible(outdoor);
+    await tester.enterText(outdoor, '-5,5');
+    await _settle(tester);
+    expect(find.text('Outdoor air: -5,5 °C'), findsOneWidget);
+    expect(find.byKey(const ValueKey('temperature-chart')), findsOneWidget);
+  });
+
+  for (final size in [const Size(320, 640), const Size(1280, 720)]) {
+    testWidgets('temperature chart renders in both themes at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await _pumpLoadedCalculator(tester);
+      await _addLayer(tester, materialPrefix: 'Brick', thickness: '20');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('temperature-chart')),
+      );
+      expect(find.byKey(const ValueKey('temperature-chart')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.byTooltip('Switch to dark theme'));
+      await tester.tap(find.byTooltip('Switch to dark theme'));
+      await _settle(tester);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('temperature-chart')),
+      );
+      expect(find.byKey(const ValueKey('temperature-chart')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('loads catalog and calculates locale-formatted U-value', (
     tester,
   ) async {

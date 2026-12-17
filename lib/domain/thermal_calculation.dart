@@ -8,6 +8,7 @@ enum CalculationError {
   unknownMaterial,
   invalidThickness,
   invalidConductivity,
+  invalidTemperature,
   unrepresentableResult,
 }
 
@@ -111,4 +112,57 @@ ThermalResult calculateWall(MaterialCatalog catalog, List<WallLayer> layers) {
     throw const CalculationException(CalculationError.unrepresentableResult);
   }
   return ThermalResult._(results, total, uValue);
+}
+
+class TemperaturePoint {
+  const TemperaturePoint(this.distanceMeters, this.temperature);
+
+  final double distanceMeters;
+  final double temperature;
+}
+
+class TemperatureProfile {
+  TemperatureProfile._(this.heatFlux, List<TemperaturePoint> interfaces)
+    : interfaces = List.unmodifiable(interfaces);
+
+  /// Positive heat flux flows from inside to outside.
+  final double heatFlux;
+
+  /// Outside surface, successive interfaces, and inside surface.
+  final List<TemperaturePoint> interfaces;
+}
+
+TemperatureProfile calculateTemperatureProfile(
+  ThermalResult wall, {
+  required double indoorTemperature,
+  required double outdoorTemperature,
+}) {
+  if (!indoorTemperature.isFinite || !outdoorTemperature.isFinite) {
+    throw const CalculationException(CalculationError.invalidTemperature);
+  }
+  final delta = indoorTemperature - outdoorTemperature;
+  final heatFlux = delta / wall.totalResistance;
+  if (!delta.isFinite || !heatFlux.isFinite) {
+    throw const CalculationException(CalculationError.unrepresentableResult);
+  }
+  var distance = 0.0;
+  var resistance = exteriorSurfaceResistance;
+  final points = <TemperaturePoint>[
+    TemperaturePoint(0, outdoorTemperature + heatFlux * resistance),
+  ];
+  for (final (index, layer) in wall.layers.indexed) {
+    distance += layer.thicknessMeters;
+    resistance += layer.resistance;
+    final temperature = index == wall.layers.length - 1
+        ? indoorTemperature - heatFlux * interiorSurfaceResistance
+        : outdoorTemperature + heatFlux * resistance;
+    if (!distance.isFinite || !temperature.isFinite) {
+      throw const CalculationException(CalculationError.unrepresentableResult);
+    }
+    points.add(TemperaturePoint(distance, temperature));
+  }
+  if (!points.first.temperature.isFinite) {
+    throw const CalculationException(CalculationError.unrepresentableResult);
+  }
+  return TemperatureProfile._(heatFlux, points);
 }
