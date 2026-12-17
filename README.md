@@ -55,7 +55,13 @@ The result uses the POC model described below and displays two decimal places.
 The interface includes the fixed surface resistances, each selected material's
 provenance and limitations, and a clear preliminary-data notice. The design is
 an adaptive four-card layout with explicit light and dark themes. Wall data is
-held in memory for the current app session and is not saved.
+held in memory for the current app session and is not saved. The calculator
+header follows the [design guide](design-guide/index.html); the wordmark stays
+visible and the subtitle is hidden at widths of 700 px and below. Flutter
+bundles renamed Latin and symbol subsets of the guide's Chromium fallback fonts
+(Liberation 2.1.5 and Noto Sans Math) so it does not depend on host fonts for the
+header. See the [font license](assets/fonts/OFL.txt). Layer actions
+stay at the trailing edge, and numeric fields stack when labels need more room.
 
 User-facing interface text and stable-ID material names live in
 `lib/l10n/app_en.arb`; English is the only supplied UI translation. Add future

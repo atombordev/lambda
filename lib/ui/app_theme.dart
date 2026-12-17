@@ -82,8 +82,10 @@ ThemeData _createTheme({
       surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(
         color: ink,
-        fontFamily: 'serif',
-        fontSize: 24,
+        fontFamily: 'Lambda Header Serif',
+        fontFamilyFallback: ['Georgia', 'Times New Roman', 'serif'],
+        height: 1,
+        letterSpacing: -1.5,
         fontWeight: FontWeight.w700,
       ),
     ),
@@ -101,7 +103,9 @@ ThemeData _createTheme({
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: surface,
-      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      constraints: const BoxConstraints(minHeight: 52),
+      errorMaxLines: 3,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(5),
         borderSide: BorderSide(color: line),

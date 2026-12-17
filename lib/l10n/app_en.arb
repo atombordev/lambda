@@ -2,6 +2,7 @@
   "@@locale": "en",
   "appTitle": "Thermal transmittance",
   "brandName": "Lambda",
+  "brandDescription": "Thermal transmittance calculator",
   "switchToDarkTheme": "Switch to dark theme",
   "switchToLightTheme": "Switch to light theme",
   "loadingCatalog": "Loading material references",
