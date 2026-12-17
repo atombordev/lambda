@@ -294,7 +294,11 @@ void main() {
     },
   );
 
-  for (final size in [const Size(320, 480), const Size(1280, 720)]) {
+  for (final size in [
+    const Size(320, 640),
+    const Size(390, 844),
+    const Size(1280, 720),
+  ]) {
     testWidgets('theme switching and layout work at $size', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -304,9 +308,62 @@ void main() {
       await _pumpLoadedCalculator(tester);
       expect(find.text('Wall layers'), findsOneWidget);
       expect(find.text('Lambda'), findsOneWidget);
-      expect(find.byIcon(Icons.layers_outlined), findsOneWidget);
+      final compact = size.width <= 700;
+      final inset = size.width * (compact ? .05 : .04);
+      expect(tester.getSize(find.byType(AppBar)).height, compact ? 70 : 82);
+      expect(
+        find.text('THERMAL TRANSMITTANCE CALCULATOR'),
+        compact ? findsNothing : findsOneWidget,
+      );
+      final themeToggle = find.byTooltip('Switch to dark theme');
+      expect(tester.getSize(themeToggle), const Size.square(42));
+      expect(
+        tester.getTopRight(themeToggle).dx,
+        closeTo(size.width - inset, .01),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _settle(tester);
+      expect(find.byTooltip('Switch to light theme'), findsOneWidget);
+
+      await tester.tap(find.text('Add inner layer'));
+      await _settle(tester);
+      final dropdown = find.byKey(const ValueKey('material-0'));
+      final thickness = find.byKey(const ValueKey('thickness-0'));
+      final conductivity = find.byKey(const ValueKey('conductivity-0-null'));
+      final fields = tester.getRect(dropdown);
+      final badge = tester.getRect(find.byKey(const ValueKey('layer-color-0')));
+      expect(badge.left, fields.left);
+      final actions = [
+        'Source and limitations',
+        'Move layer 1 up',
+        'Move layer 1 down',
+        'Remove layer 1',
+      ].map((label) => tester.getRect(find.byTooltip(label))).toList();
+      expect(actions.last.right, fields.right);
+      for (var index = 0; index < actions.length; index++) {
+        expect(actions[index].shortestSide, greaterThanOrEqualTo(48));
+        if (index > 0) expect(actions[index].left, actions[index - 1].right);
+      }
+      expect(fields.top - actions.last.bottom, greaterThanOrEqualTo(8));
+      expect(find.text('Enter a thickness.'), findsOneWidget);
+      expect(tester.getSize(dropdown).height, greaterThanOrEqualTo(52));
+      if (compact) {
+        expect(
+          tester.getTopLeft(conductivity).dy,
+          tester.getBottomLeft(thickness).dy + 12,
+        );
+      } else {
+        expect(
+          tester.getTopLeft(conductivity).dy,
+          tester.getTopLeft(thickness).dy,
+        );
+      }
+      await tester.tap(find.byTooltip('Remove layer 1'));
+      await tester.tap(find.byTooltip('Switch to light theme'));
+      await _settle(tester);
       await _addLayer(tester, materialPrefix: 'Brick', thickness: '20');
-      _expectColors(tester, [0]);
+      _expectColors(tester, [1]);
       final info = find.byTooltip('Source and limitations');
       await tester.ensureVisible(info);
       expect(tester.getSize(info).shortestSide, greaterThanOrEqualTo(48));
@@ -328,7 +385,7 @@ void main() {
       );
       expect(find.byTooltip('Switch to light theme'), findsOneWidget);
       expect(find.text('Lambda'), findsOneWidget);
-      _expectColors(tester, [0]);
+      _expectColors(tester, [1]);
       expect(tester.takeException(), isNull);
     });
   }

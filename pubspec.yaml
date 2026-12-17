@@ -27,3 +27,19 @@ flutter:
     - assets/materials.json
     - assets/README.md
     - assets/MODELICA-LICENSE.txt
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Lambda Header Serif
+      fonts:
+        - asset: assets/fonts/LambdaHeaderSerif-Bold.ttf
+          weight: 700
+    - family: Lambda Header Sans
+      fonts:
+        - asset: assets/fonts/LambdaHeaderSans-Bold.ttf
+          weight: 700
+    - family: Lambda Header Moon
+      fonts:
+        - asset: assets/fonts/LambdaHeaderMoon-Regular.ttf
+    - family: Lambda Header Sun
+      fonts:
+        - asset: assets/fonts/LambdaHeaderSun-Regular.ttf

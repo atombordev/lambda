@@ -7,6 +7,7 @@ import 'package:lambda/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'calculator_header.dart';
 import 'wall_schematic.dart';
 
 typedef MaterialCatalogLoader = Future<MaterialCatalog> Function();
@@ -85,28 +86,10 @@ class _WallCalculatorScreenState extends State<WallCalculatorScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Icon(
-              Icons.layers_outlined,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(strings.brandName, overflow: TextOverflow.ellipsis),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: widget.isDark
-                ? strings.switchToLightTheme
-                : strings.switchToDarkTheme,
-            onPressed: widget.onToggleTheme,
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-          ),
-        ],
+      appBar: CalculatorHeader(
+        viewportWidth: MediaQuery.sizeOf(context).width,
+        isDark: widget.isDark,
+        onToggleTheme: widget.onToggleTheme,
       ),
       body: SafeArea(
         child: FutureBuilder<MaterialCatalog>(
@@ -365,9 +348,10 @@ class _LayerEditorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
+    final compact = MediaQuery.sizeOf(context).width < 700;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(compact ? 16 : 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -383,7 +367,7 @@ class _LayerEditorCard extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: OutlinedButton.icon(
@@ -394,12 +378,9 @@ class _LayerEditorCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             if (layers.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: Text(
-                  strings.emptyAssembly,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
+              Text(
+                strings.emptyAssembly,
+                style: Theme.of(context).textTheme.bodyMedium,
               )
             else
               for (final (index, layer) in layers.indexed) ...[
@@ -472,8 +453,9 @@ class _LayerEditorRow extends StatelessWidget {
         ThemeData.estimateBrightnessForColor(layerColor) == Brightness.dark
         ? Colors.white
         : Colors.black;
+    final compact = MediaQuery.sizeOf(context).width < 700;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(compact ? 10 : 14),
       decoration: BoxDecoration(
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(5),
@@ -481,10 +463,9 @@ class _LayerEditorRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Container(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final badge = Container(
                 key: ValueKey('layer-color-${layer.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 decoration: BoxDecoration(
@@ -496,40 +477,74 @@ class _LayerEditorRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(color: layerTextColor),
                 ),
-              ),
-              IconButton(
-                tooltip: strings.materialReferenceTitle,
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: material == null
-                    ? null
-                    : () => showDialog<void>(
-                        context: context,
-                        builder: (context) =>
-                            _MaterialProvenance(material: material),
-                      ),
-                icon: const Icon(Icons.info_outline),
-              ),
-              IconButton(
-                tooltip: strings.moveLayerUp(index + 1),
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: index == 0 ? null : onMoveUp,
-                icon: const Icon(Icons.arrow_upward),
-              ),
-              IconButton(
-                tooltip: strings.moveLayerDown(index + 1),
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: index == layerCount - 1 ? null : onMoveDown,
-                icon: const Icon(Icons.arrow_downward),
-              ),
-              IconButton(
-                tooltip: strings.removeLayer(index + 1),
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: onRemove,
-                icon: const Icon(Icons.delete_outline),
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ],
+              );
+              final actions = Wrap(
+                alignment: WrapAlignment.end,
+                children: [
+                  IconButton(
+                    tooltip: strings.materialReferenceTitle,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: material == null
+                        ? null
+                        : () => showDialog<void>(
+                            context: context,
+                            builder: (context) =>
+                                _MaterialProvenance(material: material),
+                          ),
+                    icon: const Icon(Icons.info_outline),
+                  ),
+                  IconButton(
+                    tooltip: strings.moveLayerUp(index + 1),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: index == 0 ? null : onMoveUp,
+                    icon: const Icon(Icons.arrow_upward),
+                  ),
+                  IconButton(
+                    tooltip: strings.moveLayerDown(index + 1),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: index == layerCount - 1 ? null : onMoveDown,
+                    icon: const Icon(Icons.arrow_downward),
+                  ),
+                  IconButton(
+                    tooltip: strings.removeLayer(index + 1),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: onRemove,
+                    icon: const Icon(Icons.delete_outline),
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ],
+              );
+              if (constraints.maxWidth < 264) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: badge,
+                    ),
+                    actions,
+                  ],
+                );
+              }
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(child: badge),
+                  const SizedBox(width: 8),
+                  actions,
+                ],
+              );
+            },
           ),
+          const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             key: ValueKey('material-${layer.id}'),
             initialValue: layer.materialId,
@@ -554,46 +569,63 @@ class _LayerEditorRow extends StatelessWidget {
             },
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  key: ValueKey('thickness-${layer.id}'),
-                  controller: layer.thickness,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                    signed: false,
-                  ),
-                  textInputAction: TextInputAction.done,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final thickness = TextField(
+                key: ValueKey('thickness-${layer.id}'),
+                controller: layer.thickness,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: false,
+                ),
+                textInputAction: TextInputAction.done,
+                inputFormatters: [
+                  FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
+                ],
+                decoration: InputDecoration(
+                  labelText: strings.thicknessLabel,
+                  suffixText: strings.centimetersUnit,
+                  errorText: validation.thicknessError,
+                ),
+                onChanged: (_) => onChanged(),
+              );
+              final conductivity = TextFormField(
+                key: ValueKey('conductivity-${layer.id}-${layer.materialId}'),
+                initialValue: material == null
+                    ? strings.noMaterialSelected
+                    : NumberFormat(
+                        '0.####',
+                        numberLocale,
+                      ).format(material.conductivity),
+                readOnly: true,
+                decoration: InputDecoration(
+                  labelText: strings.conductivityLabel,
+                ),
+              );
+              final scaledLabelSize = MediaQuery.textScalerOf(context)
+                  .scale(16);
+              const fieldGap = 12.0;
+              const minFieldWidth = 168.0;
+              if (constraints.maxWidth <
+                  fieldGap + 2 * minFieldWidth * scaledLabelSize / 16) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    thickness,
+                    const SizedBox(height: fieldGap),
+                    conductivity,
                   ],
-                  decoration: InputDecoration(
-                    labelText: strings.thicknessLabel,
-                    suffixText: strings.centimetersUnit,
-                    errorText: validation.thicknessError,
-                  ),
-                  onChanged: (_) => onChanged(),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextFormField(
-                  key: ValueKey('conductivity-${layer.id}-${layer.materialId}'),
-                  initialValue: material == null
-                      ? strings.noMaterialSelected
-                      : NumberFormat(
-                          '0.####',
-                          numberLocale,
-                        ).format(material.conductivity),
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    labelText: strings.conductivityLabel,
-                  ),
-                ),
-              ),
-            ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: thickness),
+                  const SizedBox(width: fieldGap),
+                  Expanded(child: conductivity),
+                ],
+              );
+            },
           ),
         ],
       ),
