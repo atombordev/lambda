@@ -734,11 +734,12 @@ class _MaterialSelectorState extends State<_MaterialSelector> {
     for (final material in widget.catalog.materials) {
       final category = _localizedCategory(strings, material.category);
       if (query.isNotEmpty &&
-          !_localizedMaterialName(
-            strings,
-            material,
-          ).toLowerCase().contains(query) &&
-          !category.toLowerCase().contains(query)) {
+          ![
+            _localizedMaterialName(strings, material),
+            category,
+            material.manufacturer ?? '',
+            material.productType ?? '',
+          ].any((field) => field.toLowerCase().contains(query))) {
         continue;
       }
       groups.putIfAbsent(category, () => []).add(material);
@@ -805,8 +806,17 @@ class _MaterialSelectorState extends State<_MaterialSelector> {
                             _localizedMaterialName(strings, material),
                           ),
                           subtitle: Text(
-                            '${_localizedReferenceStatus(strings, material.status)} · '
-                            '${format.format(material.conductivity)} W/(m·K)',
+                            [
+                              if (material.manufacturer != null)
+                                material.manufacturer!,
+                              if (material.productType != null)
+                                material.productType!,
+                              _localizedReferenceStatus(
+                                strings,
+                                material.status,
+                              ),
+                              '${format.format(material.conductivity)} W/(m·K)',
+                            ].join(' · '),
                           ),
                           selected: material.id == widget.selectedId,
                           onTap: () => Navigator.of(context).pop(material.id),
@@ -842,6 +852,16 @@ class _MaterialProvenance extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (material.manufacturer != null)
+              _MetadataLine(
+                label: strings.manufacturerLabel,
+                value: material.manufacturer!,
+              ),
+            if (material.productType != null)
+              _MetadataLine(
+                label: strings.productTypeLabel,
+                value: material.productType!,
+              ),
             _MetadataLine(
               label: strings.referenceStatusLabel,
               value: _localizedReferenceStatus(strings, material.status),
@@ -1545,6 +1565,7 @@ String _localizedReferenceStatus(AppLocalizations strings, String status) {
     'experimental reference specimen mean' =>
       strings.experimentalReferenceSpecimenMean,
     'experimental reference specimen' => strings.experimentalReferenceSpecimen,
+    'manufacturer product data' => strings.manufacturerProductData,
     _ => status,
   };
 }

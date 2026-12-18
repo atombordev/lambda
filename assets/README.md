@@ -1,18 +1,19 @@
 # Material reference catalog
 
 `materials.json` is a manually reviewed, versioned snapshot, not an exhaustive
-database. It contains two masonry references, one insulation board, one
-laboratory plaster reference, plywood, glass, steel, and experimental adobe,
-cedar and granite specimens. The Modelica entries are
-generic simulation parameters; the plaster value is the mean of a particular
-set of laboratory specimens, **not** a representative value for all plaster.
-None is a manufacturer declaration, a certified value, or necessarily an
-EN ISO 6946 design conductivity. Do not use this snapshot for compliance,
-product selection, or construction design without an independent review of
+database. Alongside generic simulation parameters and experimental plaster,
+adobe, cedar and granite references, it contains five named masonry products
+(facing bricks, perforated clay blocks and one AAC block) and thirteen named
+insulation product/application entries spanning EPS, XPS, glass and stone
+mineral wool, wood fibre, cellulose, cork, hemp/jute, PIR and cellular glass.
+Manufacturer values retain their stated meaning: some are declared
+conductivities, while others are manufacturer technical or design values.
+These are not interchangeable, independently verified or necessarily
+appropriate for the calculator's simplified model. No entry is a claim of
+EN ISO 6946 compliance. Do not use this snapshot for compliance, product
+selection or construction design without an independent review of
 applicability, moisture, temperature, density and the governing standard.
-The catalog is illustrative input for the POC, not production-quality data;
-the gaps and independent suitability review remain important before any
-production or real-design claim, but do not block POC implementation.
+The catalog is illustrative POC input, not production-quality data.
 
 ## Schema and updates
 
@@ -21,8 +22,10 @@ snapshot. `conductivity_unit` applies to every material. Each material has a
 stable lowercase `id`, a name, category, positive conductivity, value status,
 conditions, limitations, and a `source_id`/`source_record` pair. A source
 provides a citation, pinned revision or publication version, URL, access date,
-and reuse terms. Conditions explicitly distinguish unknowns from known
-measurements; a source density parameter is not a measured density claim.
+and reuse terms. Product records may include `manufacturer` and `product_type`
+to support searching and identification. Conditions explicitly distinguish
+unknowns from known measurements; a source density parameter is not a measured
+density claim.
 
 Edit or replace the JSON directly; no importer or service is required. Review
 each new value and its unit, physical meaning, conditions, original provenance,
@@ -94,12 +97,37 @@ Their authors' measurements were selected and the conditions and limitations
 were paraphrased; other material from their papers was not imported. The
 catalog does not imply the authors endorse this application.
 
+Manufacturer product records were checked against the exact linked product
+page or technical data sheet on 2026-12-17. They preserve the manufacturer's
+product name, conductivity and relevant qualifiers such as declared versus
+design value, percentile, product thickness range, density or application.
+Missing test conditions are identified as not stated rather than inferred.
+The records contain concise factual values and source citations only; no
+brochure prose, imagery or source tables are reproduced. Reuse terms for these
+manufacturer records were not assessed, and no redistribution clearance is
+claimed. The source URLs are included for verification and attribution. Before
+using this snapshot beyond the POC, review the applicable source terms and
+confirm each value's physical and design suitability.
+
+The representative manufacturer records include Olde Cheshire Red Multi and
+Warnham Terracotta Stock facing bricks; Porotherm PLS190 and PLB500 clay
+blocks; Ytong ThermUltra PP 2-0.30 AAC; JUB EPS 100 and Knauf EPS 100 T Grigio
+CAM; Styrodur 3000 CS XPS; Knauf Insulation Unifit 035 glass wool; ROCKWOOL
+RWA45 stone wool; STEICOflex 036 and STEICOtherm wood fibre; iQ3 cellulose
+for dense-cavity and open-blow applications; AMORIM Corkboard; THERMO HEMP
+COMBI JUTE; Kingspan Thermawall TW55 PIR; and FOAMGLAS T4+ cellular glass.
+The Ytong ThermUltra source reports a manufacturer design conductivity; the
+FOAMGLAS source reports an upper bound, which is labeled and represented by
+that bound in the POC calculation.
+
 ## Search boundary and gaps
 
 The review on 2026-12-15 covered the project plan's Modelica Buildings,
 EnergyPlus ASHRAE material file, baubook and ISO leads, NIST SRD 81, and
-primary open-access plaster studies. This was a targeted search, not a survey
-of all available material datasets. These exclusions are intentional:
+primary open-access plaster studies. Product-source checks for the current
+representative catalog were performed on 2026-12-17. This was a targeted
+search, not a survey of all available material datasets. These exclusions are
+intentional:
 
 * Modelica GypsumBoard says `k=0.16` but describes `k=0.58`; it remains
   excluded pending resolution, and board is not plaster.
@@ -118,8 +146,11 @@ of all available material datasets. These exclusions are intentional:
   cannot establish a general plaster design value.
 
 The adobe, cedar and granite samples do not represent all earth, wood or stone.
-There are no specific insulation types, masonry variants, lime or cement
-plasters, or broadly representative plaster design values. A coconut-fiber
+The manufacturer catalog is still selective: it does not cover every brick
+format or AAC density, regional product variation, phenolic/PUR insulation,
+perlite, additional insulation manufacturers, lime or cement plasters, or
+broadly representative plaster design values. A coconut-fiber
 adobe study by Sanou et al. was excluded because its CC BY-NC-ND license does
 not establish unrestricted use for this adapted distributed catalog. Add data only
-when suitable, redistributable primary sources and conditions are verified.
+when the primary value, conditions and source provenance are verified; assess
+reuse terms before use beyond this POC.

@@ -68,7 +68,7 @@ void main() {
     final plaster = actual.materialById(
       'vidales-2024-gypsum-plaster-reference',
     )!;
-    expect(actual.version, '1.1.0');
+    expect(actual.version, '1.2.0');
     expect(plaster.conductivity, 0.2444);
     expect(plaster.source.id, 'vidales-2024');
     expect(plaster.source.citation, contains('Vidales'));
@@ -111,6 +111,69 @@ void main() {
         ]);
         expect(wall.layers.single.resistance, closeTo(0.2 / value, 1e-14));
       }
+    },
+  );
+
+  test(
+    'manufacturer examples cover masonry and distinct insulation types',
+    () async {
+      final actual = await loadBundledCatalog();
+      expect(actual.materials, hasLength(29));
+      final manufacturerMaterials = actual.materials
+          .where((material) => material.status == 'manufacturer product data')
+          .toList();
+      expect(manufacturerMaterials, hasLength(18));
+      expect(
+        manufacturerMaterials.where(
+          (material) => material.category == 'masonry',
+        ),
+        hasLength(5),
+      );
+      expect(
+        manufacturerMaterials.where(
+          (material) => material.category == 'insulation',
+        ),
+        hasLength(13),
+      );
+      final examples = {
+        'wienerberger-olde-cheshire-red-multi': 0.69,
+        'wienerberger-warnham-terracotta-stock': 0.6,
+        'wienerberger-porotherm-pls190': 0.2,
+        'wienerberger-porotherm-plb500': 0.23,
+        'xella-ytong-thermultra-pp2-030': 0.07,
+        'jub-eps-100': 0.035,
+        'knauf-eps-100-t-grigio': 0.031,
+        'styrodur-3000-cs': 0.033,
+        'rockwool-rwa45': 0.035,
+        'steico-flex-036': 0.036,
+        'iq3-cellulose-cavity': 0.038,
+        'iq3-cellulose-open-blow': 0.039,
+        'kingspan-thermawall-tw55': 0.022,
+        'foamglas-t4-plus': 0.041,
+      };
+      for (final entry in examples.entries) {
+        final material = actual.materialById(entry.key)!;
+        expect(material.conductivity, entry.value, reason: entry.key);
+        expect(material.manufacturer, isNotEmpty, reason: entry.key);
+        expect(material.productType, isNotEmpty, reason: entry.key);
+        expect(material.source.url, startsWith('https://'), reason: entry.key);
+        expect(material.conditions, isNotEmpty, reason: entry.key);
+        expect(material.limitations, isNotEmpty, reason: entry.key);
+      }
+      expect(
+        actual.materialById('xella-ytong-thermultra-pp2-030')!.limitations,
+        contains('design value'),
+      );
+      expect(
+        actual.materialById('foamglas-t4-plus')!.limitations,
+        contains('upper bound'),
+      );
+      expect(
+        actual.materialById('iq3-cellulose-cavity')!.conductivity,
+        isNot(
+          equals(actual.materialById('iq3-cellulose-open-blow')!.conductivity),
+        ),
+      );
     },
   );
 

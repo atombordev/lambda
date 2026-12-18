@@ -47,6 +47,8 @@ class CatalogMaterial {
     required this.status,
     required this.conditions,
     required this.limitations,
+    required this.manufacturer,
+    required this.productType,
     required this.source,
     required this.sourceRecord,
   });
@@ -58,6 +60,8 @@ class CatalogMaterial {
   final String status;
   final String conditions;
   final String limitations;
+  final String? manufacturer;
+  final String? productType;
   final MaterialSource source;
   final String sourceRecord;
 }
@@ -156,6 +160,8 @@ class MaterialCatalog {
           status: _text(obj, 'status', path),
           conditions: _text(obj, 'conditions', path),
           limitations: _text(obj, 'limitations', path),
+          manufacturer: _optionalText(obj, 'manufacturer', path),
+          productType: _optionalText(obj, 'product_type', path),
           source: source,
           sourceRecord: _text(obj, 'source_record', path),
         ),
@@ -186,6 +192,11 @@ String _text(Map<String, dynamic> obj, String key, String path) {
     throw CatalogException(CatalogError.invalidField, '$path.$key');
   }
   return value;
+}
+
+String? _optionalText(Map<String, dynamic> obj, String key, String path) {
+  if (!obj.containsKey(key)) return null;
+  return _text(obj, key, path);
 }
 
 String _id(Map<String, dynamic> obj, String path) {

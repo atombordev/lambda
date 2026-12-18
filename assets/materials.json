@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.1.0",
+  "catalog_version": "1.2.0",
   "conductivity_unit": "W/(m K)",
   "sources": [
     {
@@ -47,6 +47,159 @@
       "accessed": "2026-12-17",
       "license": "CC BY 4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "wienerberger-olde-cheshire",
+      "citation": "wienerberger UK, Olde Cheshire Red Multi product record, thermal conductivity and product data.",
+      "url": "https://www.wienerberger.co.uk/product-range/bricks/olde-cheshire-red-multi.html",
+      "revision": "Current product record; issue date not stated",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product record; not assessed.",
+      "license_url": "https://www.wienerberger.co.uk/product-range/bricks/olde-cheshire-red-multi.html"
+    },
+    {
+      "id": "wienerberger-warnham",
+      "citation": "wienerberger UK, Warnham Terracotta Stock Brick product record, technical data.",
+      "url": "https://www.wienerberger.co.uk/product-range/bricks/warnham-terracotta-stock.html",
+      "revision": "Current product record; issue date not stated",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product record; not assessed.",
+      "license_url": "https://www.wienerberger.co.uk/product-range/bricks/warnham-terracotta-stock.html"
+    },
+    {
+      "id": "wienerberger-porotherm-pls190",
+      "citation": "wienerberger UK, Porotherm Clay Block PLS190 product record, technical data.",
+      "url": "https://www.wienerberger.co.uk/product-range/block/porotherm-clay-block-pls190.html",
+      "revision": "Current product record; issue date not stated",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product record; not assessed.",
+      "license_url": "https://www.wienerberger.co.uk/product-range/block/porotherm-clay-block-pls190.html"
+    },
+    {
+      "id": "wienerberger-porotherm-plb500",
+      "citation": "wienerberger UK, Porotherm Clay Block PLB500 product data sheet.",
+      "url": "https://www.wienerberger.co.uk/content/dam/wienerberger/united-kingdom/marketing/documents-magazines/product-data-sheets/porotherm/UK_MKT_DOC_PDS_Porotherm_PLB500.pdf",
+      "revision": "UK_MKT_DOC_PDS_Porotherm_PLB500; issue date not stated",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product data sheet; not assessed.",
+      "license_url": "https://www.wienerberger.co.uk/content/dam/wienerberger/united-kingdom/marketing/documents-magazines/product-data-sheets/porotherm/UK_MKT_DOC_PDS_Porotherm_PLB500.pdf"
+    },
+    {
+      "id": "xella-ytong-thermultra",
+      "citation": "Xella, Ytong ThermUltra Planblock PP 2-0.30 product data sheet.",
+      "url": "https://technik.xella.de/media/ressources/ytong/technische-produktdatenblaetter/Ytong-ThermUltra-Planblock-2-030-007.pdf",
+      "revision": "Current product data sheet; issue date not stated",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product data sheet; not assessed.",
+      "license_url": "https://technik.xella.de/media/ressources/ytong/technische-produktdatenblaetter/Ytong-ThermUltra-Planblock-2-030-007.pdf"
+    },
+    {
+      "id": "jub-eps100",
+      "citation": "JUB, EPS 100 product page and linked technical data sheet.",
+      "url": "https://www.jub.eu/products/eps-100/",
+      "revision": "Product page and linked TDS, version 2",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product record; not assessed.",
+      "license_url": "https://www.jub.eu/products/eps-100/"
+    },
+    {
+      "id": "knauf-eps-031",
+      "citation": "Knauf, EPS 100 T Grigio CAM technical data sheet.",
+      "url": "https://knauf.com/api/download-center/v1/assets/a5b376e6-e6ff-4dc7-b8f4-b8b83ce99687?download=true&country=it&locale=it-IT",
+      "revision": "Technical data sheet; issue date not stated",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked technical data sheet; not assessed.",
+      "license_url": "https://knauf.com/api/download-center/v1/assets/a5b376e6-e6ff-4dc7-b8f4-b8b83ce99687?download=true&country=it&locale=it-IT"
+    },
+    {
+      "id": "styrodur-3000-cs",
+      "citation": "Styrodur, Styrodur 3000 CS technical data sheet.",
+      "url": "https://www.styrodur.de/wp-content/uploads/2025/12/db-250820-styrodur-3000cs-datenblatt-druck.pdf",
+      "revision": "Technical data sheet db-250820",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked technical data sheet; not assessed.",
+      "license_url": "https://www.styrodur.de/wp-content/uploads/2025/12/db-250820-styrodur-3000cs-datenblatt-druck.pdf"
+    },
+    {
+      "id": "knauf-unifit-035",
+      "citation": "Knauf Insulation, Unifit 035 technical data sheet.",
+      "url": "https://pim.knaufinsulation.com/files/download/tl_ki_unifit_035.pdf",
+      "revision": "Czech-language technical data sheet, March 2021",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked technical data sheet; not assessed.",
+      "license_url": "https://pim.knaufinsulation.com/files/download/tl_ki_unifit_035.pdf"
+    },
+    {
+      "id": "rockwool-rwa45",
+      "citation": "ROCKWOOL UK, RWA45 product properties and linked slabs technical data sheet.",
+      "url": "https://www.rockwool.com/uk/products/rwa45/",
+      "revision": "Current product record; declaration of performance RWUK-CE-0013-04",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product record; not assessed.",
+      "license_url": "https://www.rockwool.com/uk/products/rwa45/"
+    },
+    {
+      "id": "steico-flex-036",
+      "citation": "STEICO, STEICOflex 036 technical data sheet.",
+      "url": "https://www.steico.com/fileadmin/user_upload/Public_Docs/EUR_en/EUR_en_Technical_Data_Sheets/1._Product_information_wood_fibre_insulation/STEICO_technical-data-sheet_flex-036_EUR_en_i.pdf",
+      "revision": "Version 20, 2026-11-11",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked technical data sheet; not assessed.",
+      "license_url": "https://www.steico.com/fileadmin/user_upload/Public_Docs/EUR_en/EUR_en_Technical_Data_Sheets/1._Product_information_wood_fibre_insulation/STEICO_technical-data-sheet_flex-036_EUR_en_i.pdf"
+    },
+    {
+      "id": "steico-therm",
+      "citation": "STEICO, STEICOtherm technical data sheet.",
+      "url": "https://www.steico.com/fileadmin/user_upload/Public_Docs/EUR_en/EUR_en_Technical_Data_Sheets/1._Product_information_wood_fibre_insulation/STEICO_technical-data-sheet_therm_EUR_en_i.pdf",
+      "revision": "Version 20, 2026-11-11",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked technical data sheet; not assessed.",
+      "license_url": "https://www.steico.com/fileadmin/user_upload/Public_Docs/EUR_en/EUR_en_Technical_Data_Sheets/1._Product_information_wood_fibre_insulation/STEICO_technical-data-sheet_therm_EUR_en_i.pdf"
+    },
+    {
+      "id": "iq3-cellulose",
+      "citation": "ISOPROC, iQ3 cellulose insulation technical data sheet, September 2026.",
+      "url": "https://www.iq3-tech.eu/wp-content/uploads/2026/10/iQ3-cellulose-insulation-technical-datasheet-EN-09-2026.pdf",
+      "revision": "English technical data sheet, 09-2026",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked technical data sheet; not assessed.",
+      "license_url": "https://www.iq3-tech.eu/wp-content/uploads/2026/10/iQ3-cellulose-insulation-technical-datasheet-EN-09-2026.pdf"
+    },
+    {
+      "id": "amorim-corkboard",
+      "citation": "Amorim Cork Insulation, Corkboard technical data sheet.",
+      "url": "https://www.amorimcorkinsulation.com/xms/files/fichas_tecnicas_2024/Corkboard/ficha_corkboard_v8.pdf",
+      "revision": "Version 8, 2024-12-09",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked technical data sheet; not assessed.",
+      "license_url": "https://www.amorimcorkinsulation.com/xms/files/fichas_tecnicas_2024/Corkboard/ficha_corkboard_v8.pdf"
+    },
+    {
+      "id": "thermohanf-combi-jute",
+      "citation": "THERMO HANF, THERMO HEMP COMBI JUTE technical data sheet.",
+      "url": "https://www.thermo-hanf.de/wp-content/uploads/2026/02/260226_TDS_THERMO-HEMP-COMBI-JUTE-1.pdf",
+      "revision": "Technical data sheet, 2026-02-26",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked technical data sheet; not assessed.",
+      "license_url": "https://www.thermo-hanf.de/wp-content/uploads/2026/02/260226_TDS_THERMO-HEMP-COMBI-JUTE-1.pdf"
+    },
+    {
+      "id": "kingspan-thermawall-tw55",
+      "citation": "Kingspan Insulation, Thermawall TW55 product record.",
+      "url": "https://www.insulation.kingspan.com/gb/en/products/insulation-boards/wall-insulation-boards/thermawall-tw55?tab=overview",
+      "revision": "Current product record; issue date not stated",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product record; not assessed.",
+      "license_url": "https://www.insulation.kingspan.com/gb/en/products/insulation-boards/wall-insulation-boards/thermawall-tw55?tab=overview"
+    },
+    {
+      "id": "foamglas-t4-plus",
+      "citation": "FOAMGLAS, READY BOARD T4+ product data sheet.",
+      "url": "https://www.foamglas.com/-/media/project/foamglas/public/shared/files/foamglas-b/ready-board-t4-plus/pds/pds-ready-board-t4plus-uk.pdf",
+      "revision": "Product data sheet, 2025-04-10",
+      "accessed": "2026-12-17",
+      "license": "Reuse terms not stated in linked product data sheet; not assessed.",
+      "license_url": "https://www.foamglas.com/-/media/project/foamglas/public/shared/files/foamglas-b/ready-board-t4-plus/pds/pds-ready-board-t4plus-uk.pdf"
     }
   ],
   "materials": [
@@ -170,6 +323,240 @@
       "limitations": "Results for a particular geothermal-study sample set, not a product declaration or universal granite value; applicability to wall stone is unknown.",
       "source_id": "luo-2017",
       "source_record": "Table 1, set two, samples 4-6"
+    },
+    {
+      "id": "wienerberger-olde-cheshire-red-multi",
+      "name": "Olde Cheshire Red Multi, hand-moulded facing brick",
+      "manufacturer": "wienerberger",
+      "product_type": "Hand-moulded clay facing brick",
+      "category": "masonry",
+      "conductivity": 0.69,
+      "status": "manufacturer product data",
+      "conditions": "Product page reports 0.690 W/(m K) using EN 1745:2012 S1. Dimensions, density, temperature and moisture are not stated in the linked record.",
+      "limitations": "Value is for this named brick only, not all traditional or handmade bricks; it is not independently verified or a design value.",
+      "source_id": "wienerberger-olde-cheshire",
+      "source_record": "Thermal Conductivity row; EN 1745:2012 S1"
+    },
+    {
+      "id": "wienerberger-warnham-terracotta-stock",
+      "name": "Warnham Terracotta Stock, facing brick",
+      "manufacturer": "wienerberger",
+      "product_type": "Stock clay facing brick",
+      "category": "masonry",
+      "conductivity": 0.6,
+      "status": "manufacturer product data",
+      "conditions": "Product page reports 0.600 W/(m K) using EN 1745:2012 S1; gross dry density 1630 kg/m3; dimensions 215 x 102.5 x 65 mm. Moisture and temperature conditions are not stated.",
+      "limitations": "Value is for this named stock brick only, not all traditional or modern bricks; it is not independently verified or a design value.",
+      "source_id": "wienerberger-warnham",
+      "source_record": "Technical data: Thermal Conductivity, Gross Dry Density, and dimensions"
+    },
+    {
+      "id": "wienerberger-porotherm-pls190",
+      "name": "Porotherm PLS190, precision clay block",
+      "manufacturer": "wienerberger",
+      "product_type": "Large-format perforated clay block",
+      "category": "masonry",
+      "conductivity": 0.2,
+      "status": "manufacturer product data",
+      "conditions": "Product page reports 0.20 W/(m K) using EN 1745:2012 S1; gross dry density 850 kg/m3; dimensions 500 x 188 x 224 mm. Moisture and temperature conditions are not stated.",
+      "limitations": "Value is for this named block and geometry only; not a universal clay-block or wall value, and not independently verified as a design value.",
+      "source_id": "wienerberger-porotherm-pls190",
+      "source_record": "Technical data: Thermal Conductivity, Gross Dry Density, and dimensions"
+    },
+    {
+      "id": "wienerberger-porotherm-plb500",
+      "name": "Porotherm PLB500, large-format clay block",
+      "manufacturer": "wienerberger",
+      "product_type": "Large-format perforated clay block",
+      "category": "masonry",
+      "conductivity": 0.23,
+      "status": "manufacturer product data",
+      "conditions": "Product data sheet lists λ10,dry,unit = 0.23 W/(m K), EN 1745 tabulated S1, P=50% only; gross dry density 850 kg/m3. Moisture is dry by definition; other measurement conditions are not stated.",
+      "limitations": "The source limits the tabulated value to P=50%; this is a product-specific dry-unit value, not an all-condition design value or a complete wall value.",
+      "source_id": "wienerberger-porotherm-plb500",
+      "source_record": "Technical Properties to BS EN 771-1: λ10,dry,unit value"
+    },
+    {
+      "id": "xella-ytong-thermultra-pp2-030",
+      "name": "Ytong ThermUltra PP 2-0.30, AAC block",
+      "manufacturer": "Xella",
+      "product_type": "Autoclaved aerated concrete block",
+      "category": "masonry",
+      "conductivity": 0.07,
+      "status": "manufacturer product data",
+      "conditions": "Product data sheet lists the design conductivity λ = 0.07 W/(m K) for Ytong ThermUltra Planblock PP 2-0.30. Moisture and measurement temperature are not stated.",
+      "limitations": "This is the manufacturer's design value for this named AAC block type, not a reported raw measurement or a universal AAC value; its suitability for this calculator's POC model is not independently assessed.",
+      "source_id": "xella-ytong-thermultra",
+      "source_record": "Ytong ThermUltra table, Planblock PP 2-0.30, λ"
+    },
+    {
+      "id": "jub-eps-100",
+      "name": "JUB EPS 100, white expanded polystyrene",
+      "manufacturer": "JUB",
+      "product_type": "White EPS insulation board",
+      "category": "insulation",
+      "conductivity": 0.035,
+      "status": "manufacturer product data",
+      "conditions": "Manufacturer product page reports λ = 0.035 W/(m K) and compressive strength 100 kPa; moisture and measurement temperature are not stated.",
+      "limitations": "Value is for this named EPS board only; it is not an all-EPS value, independent verification, or a design value.",
+      "source_id": "jub-eps100",
+      "source_record": "EPS 100 product properties and linked technical data sheet"
+    },
+    {
+      "id": "knauf-eps-100-t-grigio",
+      "name": "Knauf EPS 100 T Grigio CAM, graphite EPS",
+      "manufacturer": "Knauf",
+      "product_type": "Graphite-enhanced EPS insulation board",
+      "category": "insulation",
+      "conductivity": 0.031,
+      "status": "manufacturer product data",
+      "conditions": "Technical sheet declares λD = 0.031 W/(m K). Moisture and measurement temperature are not stated in the extracted product data.",
+      "limitations": "Value is for this named graphite EPS product only, not all EPS; independent verification and design suitability are not established.",
+      "source_id": "knauf-eps-031",
+      "source_record": "EPS 100 T Grigio CAM technical sheet, declared thermal conductivity λD"
+    },
+    {
+      "id": "styrodur-3000-cs",
+      "name": "Styrodur 3000 CS, XPS board",
+      "manufacturer": "Styrodur",
+      "product_type": "Extruded polystyrene (XPS) insulation board",
+      "category": "insulation",
+      "conductivity": 0.033,
+      "status": "manufacturer product data",
+      "conditions": "Technical sheet lists λD = 0.033 W/(m K) for thicknesses 30-140 mm; a separate design value of 0.034 is also listed and is not used here.",
+      "limitations": "Value is for this product and listed thickness range; declared and design values are distinct. Moisture and temperature conditions are not stated.",
+      "source_id": "styrodur-3000-cs",
+      "source_record": "Styrodur 3000 CS table, thickness-dependent λD and separate design λ"
+    },
+    {
+      "id": "knauf-unifit-035",
+      "name": "Knauf Insulation Unifit 035, glass mineral wool",
+      "manufacturer": "Knauf Insulation",
+      "product_type": "Glass mineral wool insulation roll",
+      "category": "insulation",
+      "conductivity": 0.035,
+      "status": "manufacturer product data",
+      "conditions": "Product data sheet identifies Unifit 035; this catalog entry represents its 0.035 W/(m K) conductivity class. Density, moisture, and measurement temperature are not stated here.",
+      "limitations": "Value is product-specific and not a universal glass-wool value; verify the exact regional product revision and intended application independently.",
+      "source_id": "knauf-unifit-035",
+      "source_record": "Unifit 035 technical data sheet"
+    },
+    {
+      "id": "rockwool-rwa45",
+      "name": "ROCKWOOL RWA45, stone wool slab",
+      "manufacturer": "ROCKWOOL",
+      "product_type": "Stone wool insulation slab",
+      "category": "insulation",
+      "conductivity": 0.035,
+      "status": "manufacturer product data",
+      "conditions": "Manufacturer reports declared thermal conductivity 0.035 W/(m K); density exceeds 10 kg/m3. Moisture and measurement temperature are not stated.",
+      "limitations": "Value is for the named RWA45 product; it is not a universal stone-wool value or independently assessed design value.",
+      "source_id": "rockwool-rwa45",
+      "source_record": "RWA45 product properties: Declared thermal conductivity and density"
+    },
+    {
+      "id": "steico-flex-036",
+      "name": "STEICOflex 036, flexible wood fibre",
+      "manufacturer": "STEICO",
+      "product_type": "Flexible wood-fibre insulation batt",
+      "category": "insulation",
+      "conductivity": 0.036,
+      "status": "manufacturer product data",
+      "conditions": "Technical data sheet, version 20 dated 2026-11-11, reports declared conductivity 0.036 W/(m K) and approximate density 50 kg/m3. Moisture and measurement temperature are not stated.",
+      "limitations": "Value is for this flexible wood-fibre product; wood species, product moisture and installation conditions are not a general material property.",
+      "source_id": "steico-flex-036",
+      "source_record": "Technical data sheet: declared thermal conductivity and density"
+    },
+    {
+      "id": "steico-therm",
+      "name": "STEICOtherm, rigid wood-fibre board",
+      "manufacturer": "STEICO",
+      "product_type": "Rigid wood-fibre insulation board",
+      "category": "insulation",
+      "conductivity": 0.038,
+      "status": "manufacturer product data",
+      "conditions": "Technical data sheet, version 20 dated 2026-11-11, reports declared conductivity 0.038 W/(m K) and approximate density 160 kg/m3. Moisture and measurement temperature are not stated.",
+      "limitations": "Value is for this rigid board product and not interchangeable with flexible wood fibre or solid timber.",
+      "source_id": "steico-therm",
+      "source_record": "Technical data sheet: declared thermal conductivity and density"
+    },
+    {
+      "id": "iq3-cellulose-cavity",
+      "name": "iQ3 cellulose, dense-cavity blown insulation",
+      "manufacturer": "ISOPROC",
+      "product_type": "Blown cellulose insulation, cavity application",
+      "category": "insulation",
+      "conductivity": 0.038,
+      "status": "manufacturer product data",
+      "conditions": "English 09-2026 technical data sheet lists λD = 0.038 W/(m K) at density 39-65 kg/m3 for cavity application. Installation moisture is reported as 6% (±1%).",
+      "limitations": "Value depends on the specified cavity installation and density; it is not a loose-fill value for every application.",
+      "source_id": "iq3-cellulose",
+      "source_record": "Technical data table, cavity application, density 39-65 kg/m3"
+    },
+    {
+      "id": "iq3-cellulose-open-blow",
+      "name": "iQ3 cellulose, open-blow insulation",
+      "manufacturer": "ISOPROC",
+      "product_type": "Blown cellulose insulation, open-blow application",
+      "category": "insulation",
+      "conductivity": 0.039,
+      "status": "manufacturer product data",
+      "conditions": "English 09-2026 technical data sheet lists λD = 0.039 W/(m K) at density 25-35 kg/m3 for open-blow application. Installation moisture is reported as 6% (±1%).",
+      "limitations": "Value depends on the specified open-blow application and density; it is not interchangeable with the dense-cavity entry.",
+      "source_id": "iq3-cellulose",
+      "source_record": "Technical data table, open-blow application, density 25-35 kg/m3"
+    },
+    {
+      "id": "amorim-corkboard",
+      "name": "AMORIM Corkboard, expanded cork insulation",
+      "manufacturer": "AMORIM Cork Insulation",
+      "product_type": "Expanded cork insulation board",
+      "category": "insulation",
+      "conductivity": 0.039,
+      "status": "manufacturer product data",
+      "conditions": "Version 8 technical data sheet reports thermal conductivity 0.039 W/(m K) and density approximately 110 kg/m3. Moisture and measurement temperature are not stated.",
+      "limitations": "Value is for the named corkboard product; the source also cites 0.040 for a separate certification context, which is not the value used here.",
+      "source_id": "amorim-corkboard",
+      "source_record": "Product specifications: density and thermal conductivity"
+    },
+    {
+      "id": "thermohanf-combi-jute",
+      "name": "THERMO HEMP COMBI JUTE, hemp and jute batt",
+      "manufacturer": "THERMO HANF",
+      "product_type": "Hemp and recycled-jute insulation batt",
+      "category": "insulation",
+      "conductivity": 0.038,
+      "status": "manufacturer product data",
+      "conditions": "Technical data sheet dated 2026-02-26 reports λD(23,50) = 0.038 W/(m K), bulk density at least 39 kg/m3.",
+      "limitations": "Value is for this named hemp/jute product; it is not a generic hemp or jute value.",
+      "source_id": "thermohanf-combi-jute",
+      "source_record": "Technical data table: λD(23,50) and bulk density"
+    },
+    {
+      "id": "kingspan-thermawall-tw55",
+      "name": "Kingspan Thermawall TW55, PIR board",
+      "manufacturer": "Kingspan",
+      "product_type": "Polyisocyanurate (PIR) insulation board",
+      "category": "insulation",
+      "conductivity": 0.022,
+      "status": "manufacturer product data",
+      "conditions": "Manufacturer product record reports thermal conductivity 0.022 W/(m K). Density, moisture, and measurement temperature are not stated in the linked record.",
+      "limitations": "Value is for this named PIR product only, not all PIR or polyurethane products; independent verification and design suitability are not established.",
+      "source_id": "kingspan-thermawall-tw55",
+      "source_record": "Thermawall TW55 product description, thermal conductivity"
+    },
+    {
+      "id": "foamglas-t4-plus",
+      "name": "FOAMGLAS READY BOARD T4+, cellular glass upper bound",
+      "manufacturer": "FOAMGLAS",
+      "product_type": "Faced cellular glass insulation board",
+      "category": "insulation",
+      "conductivity": 0.041,
+      "status": "manufacturer product data",
+      "conditions": "Product data sheet reports λD ≤ 0.041 W/(m K) per EN ISO 10456 and density 110 kg/m3 ±15%. The catalog uses the reported upper bound as its numeric reference.",
+      "limitations": "0.041 is an upper bound, not an exact product value; calculations using it are illustrative and do not resolve product- or design-specific conditions.",
+      "source_id": "foamglas-t4-plus",
+      "source_record": "READY BOARD T4+ product data sheet, density and thermal conductivity"
     }
   ]
 }

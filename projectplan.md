@@ -15,8 +15,8 @@ Define a proof-of-concept (POC) for assembling a wall from construction layers a
 ### Phase 1 — Layered-wall U-value calculator
 
 - Let an architectural user compose a wall from an ordered list of layers and add or remove layers. Show the physical layer order clearly; changing order alone does not change the one-dimensional Phase 1 U-value.
-- Use the existing bundled catalog as an illustrative, replaceable POC snapshot, including its masonry, insulation, plaster, and other entries. Selecting an entry supplies its fixed thermal conductivity; users cannot override the catalog value. Show traceable source/citation, provenance, reference status, conditions and limitations; do not present entries as manufacturer declarations or invent unsupported values. The laboratory plaster specimen is not representative of all plaster, and the catalog has the gaps documented in [its README](assets/README.md).
-- Search materials offline by localized name or category, with grouped results showing reference status and conductivity. Experimental earth, wood and stone measurements describe their particular specimens, not universal material or design values.
+- Use the bundled, replaceable POC catalog, including generic, experimental and manufacturer product references. Selecting an entry supplies its fixed catalog conductivity; users cannot override it. Show source/citation, manufacturer and product type where known, reference status, conditions and limitations. Clearly distinguish product declarations, manufacturer design values and specimen references; do not invent unsupported values or imply standards compliance. Experimental earth, wood and stone measurements describe their particular specimens, not universal material or design values.
+- Search the offline catalog by localized name, category, manufacturer or product type, with grouped results showing source status and conductivity.
 - Collect each layer’s thickness in SI units, primarily centimeters. Catalog conductivity \(\lambda\) is in W/(m·K). Label units and convert thickness from centimeters to meters for calculation.
 - Model a vertical exterior wall with one-dimensional steady-state heat flow through individually homogeneous planar layers. For this POC use \(R_\mathrm{si} = 0.13\) and \(R_\mathrm{se} = 0.04\) m²·K/W. Calculate each layer resistance as \(R_i = d_i / \lambda_i\), where \(d_i\) is in meters, then \(R_\mathrm{total} = R_\mathrm{si} + \sum R_i + R_\mathrm{se}\) and \(U = 1 / R_\mathrm{total}\). These assumptions are not a claim of full standard compliance or universal applicability.
 - Display the resulting U-value in W/(m²·K), rounded to two decimal places. Retain full calculation precision internally; rounding is for display only. Show the ordered layer assembly and enough calculation context, including the applicable surface-resistance basis, to make the result understandable.
@@ -39,7 +39,7 @@ Define a proof-of-concept (POC) for assembling a wall from construction layers a
 ### Phase 1
 
 - A user can compose a wall using the existing illustrative catalog, including its masonry, insulation, and laboratory plaster references, with editable layer thicknesses in centimeters and fixed catalog \(\lambda\) values in W/(m·K).
-- Each catalog value is accompanied by traceable provenance, citation, reference status, conditions and limitations, and is not presented as a manufacturer declaration or certified design value.
+- Each catalog value is accompanied by traceable provenance, citation, reference status, conditions and limitations. Product values retain the source's declared or design-value meaning and are not represented as independently certified or universally applicable.
 - For a valid assembly, the calculator applies the stated one-dimensional POC model and surface resistances, and displays the U-value in W/(m²·K) to two decimal places while retaining full precision for calculation. A single 20 cm layer at \(\lambda = 0.8\) W/(m·K) yields \(R_\mathrm{total} = 0.42\) m²·K/W and \(U \approx 2.38\) W/(m²·K), before display rounding.
 - The displayed U-value responds to adding, removing, or changing the material or thickness of a layer. Reordering layers changes only their displayed order and does not change the one-dimensional Phase 1 result.
 - Equivalent supported thickness values after unit conversion yield the same unrounded result. Missing, non-numeric, non-finite, zero, or negative thicknesses and invalid material selections prevent a result and receive actionable feedback.
@@ -58,7 +58,7 @@ Define a proof-of-concept (POC) for assembling a wall from construction layers a
 - Implementing the calculator or chart is outside this document-only handoff.
 - Regulatory pass/fail assessment, professional certification, production-quality data, full standards/physical suitability assessment, and claims of compliance are out of scope. These require separate work before production or design claims.
 - The initial scope does not include thermal bridges, multi-dimensional heat flow, moisture or condensation analysis, transient/dynamic simulation, or whole-building energy modeling.
-- User-overridable catalog conductivity is out of scope. Manufacturer-specific declarations require separate verified redistribution rights and are not included in the current snapshot.
+- User-overridable catalog conductivity is out of scope. Manufacturer product examples are included as factual, source-linked POC references; permissions are not represented as cleared, and no production or redistribution-rights conclusion is made.
 - Accounts, persistence beyond the current session, and synchronization are out of scope.
 - The temperature-drop visualization is not part of Phase 1.
 
@@ -68,9 +68,9 @@ This plan is the acceptance and forward-release checklist for Phase 1. The bundl
 
 ### Catalog sources and initialization
 
-Use the existing versioned JSON snapshot, not runtime downloads. Its [catalog documentation](assets/README.md) records the source references, attribution, licenses, unknown conditions, exclusions and gaps. The insulation composition is unspecified, and the plaster, adobe, cedar and granite references are particular laboratory specimens rather than broadly representative design values. The snapshot is adequate as illustrative POC input, not validated production or design data.
+Use the versioned JSON snapshot, not runtime downloads. Its [catalog documentation](assets/README.md) records source references, attribution, known licensing terms, unknown conditions, exclusions and gaps. The snapshot includes representative manufacturer examples of masonry and insulation, but remains selective. The plaster, adobe, cedar and granite references are particular laboratory specimens rather than broadly representative design values. The snapshot is illustrative POC input, not validated production or design data; source reuse terms for manufacturer product records have not been assessed.
 
-Retain stable IDs, conductivity, reference status, conditions, limitations and traceable source metadata. Preserve required license notices and attribution in distributions. Review future additions for provenance, rights, units and physical meaning; improve the dataset later without blocking the POC on complete representative plaster or insulation coverage. Structural validation does not establish physical suitability. A general importer, database, live sync, or backend is unnecessary.
+Retain stable IDs, conductivity, reference status, conditions, limitations and traceable source metadata, plus manufacturer and product type where sourced. Preserve applicable open-license notices and source attribution. For manufacturer records, cite factual product data without reproducing expressive source material and do not claim reuse clearance; review source terms before use beyond the POC. Review future additions for provenance, rights, units and physical meaning. Structural validation does not establish physical suitability. A general importer, database, live sync, or backend is unnecessary.
 
 ### Technology choice and alternatives
 
